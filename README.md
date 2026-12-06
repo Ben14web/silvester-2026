@@ -3,17 +3,21 @@
 Website für die Silvesterparty am 31.12.2026 ab 19:00 Uhr.
 
 ## Dateien
-- `index.html`: Website
-- `supabase/schema.sql`: Datenbankschema für Anmeldungen, private Nachrichten und Musikwünsche
+- `index.html`: Website inklusive Countdown, Anmeldung, öffentlicher Gästeliste und Musikwünschen
+- `supabase/schema.sql`: SQL-Schema für Anmeldungen, private Nachrichten und Musikwünsche
 
-## Nächster Einrichtungsschritt: Supabase
-1. Supabase in ChatGPT verbinden.
-2. Ein neues Supabase-Projekt anlegen (Region Frankfurt/EU, falls angeboten).
-3. Im Projekt den **SQL Editor** öffnen.
-4. Den kompletten Inhalt von `supabase/schema.sql` einfügen und ausführen.
-5. Unter **Project Settings → API** die **Project URL** und den **anon / publishable key** bereithalten. Diese beiden Werte werden für die Website benötigt.
+## Supabase-Projekt
+Das Projekt `silvester-2026` ist in der EU-Region Frankfurt angelegt und die Datenbank ist eingerichtet.
 
-**Wichtig:** Niemals den `service_role`-Key in die Website oder ins öffentliche GitHub-Repository eintragen. Der ist geheim. Die Datenbank nutzt Row Level Security (RLS). Namen, Zusagen und Begleitpersonen sind öffentlich lesbar, private Nachrichten dagegen nicht.
+- Projekt-URL: `https://bpwllbrapacjwwdozzbt.supabase.co`
+- Die Website verwendet den öffentlichen Publishable-Key. Das ist für eine öffentliche Website vorgesehen, solange RLS aktiv ist.
+- Niemals den `service_role`-Key oder einen Secret-Key in die Website oder ins öffentliche GitHub-Repository eintragen.
+
+## Datenschutz und Zugriff
+- Namen, Zu-/Absagen und Begleitpersonen sind für alle Besucher mit dem Website-Link sichtbar – wie für die Gästeliste gewünscht.
+- Private Nachrichten werden getrennt gespeichert und sind nicht öffentlich lesbar.
+- Musikwünsche können eingereicht und von allen Gästen angesehen werden.
+- Alle drei Tabellen haben Row Level Security (RLS) aktiviert.
 
 ## Aktueller Stand
-Die Website ist eine erste Vorschau. Die Formulare speichern noch nichts. Nach Einrichtung des Supabase-Projekts verbinden wir die Formulare und die öffentliche Gästeliste mit der Datenbank. Danach richten wir das Hosting ein.
+Die Formulare sind mit Supabase verbunden. Das Hosting ist noch nicht eingerichtet; bis dahin ist die Website über GitHub als Quellcode erreichbar, aber noch nicht als normale Party-Website veröffentlicht.
