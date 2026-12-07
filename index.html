@@ -305,10 +305,17 @@
         songNote.textContent = 'Bitte trage mindestens einen Song oder Spotify-Link ein.';
         return;
       }
+      const blockedArtists = /ed\\s*sheeran|taylor\\s*swift/i;
+      const blocked = requests.filter(song => blockedArtists.test(song.song_artist));
+      const accepted = requests.filter(song => !blockedArtists.test(song.song_artist));
+      if (!accepted.length) {
+        songNote.textContent = '🚨 SYSTEMFEHLER 403: Dieser Banger wurde aus Gründen des guten Geschmacks blockiert. Ed Sheeran & Taylor Swift haben Hausverbot. 😭';
+        return;
+      }
       button.disabled = true;
       button.textContent = 'Wird gesendet …';
       const { error } = await supabase.from('song_requests').insert(
-        requests.map(song => ({
+        accepted.map(song => ({
           song_artist: song.song_artist || null,
           spotify_url: song.spotify_url || null,
           requested_by: requested_by || null
@@ -316,9 +323,11 @@
       );
       songNote.textContent = error
         ? 'Die Musikwünsche konnten leider nicht gespeichert werden. Bitte prüfe deine Angaben und versuche es erneut.'
-        : requests.length === 1
-          ? 'Danke! Dein Musikwunsch wurde gespeichert.'
-          : 'Danke! Deine ' + requests.length + ' Musikwünsche wurden gespeichert.';
+        : blocked.length
+          ? '🚨 ' + blocked.length + ' Song(s) von Ed Sheeran oder Taylor Swift wurden wegen eines mysteriösen Systemfehlers blockiert. Der Rest wurde gespeichert. 😎'
+          : accepted.length === 1
+            ? 'Danke! Dein Musikwunsch wurde gespeichert.'
+            : 'Danke! Deine ' + accepted.length + ' Musikwünsche wurden gespeichert.';
       if (!error) {
         triggerDiscoBall();
         songForm.reset();
