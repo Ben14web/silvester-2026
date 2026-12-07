@@ -162,6 +162,31 @@
       .disco-ball-decoration{animation:none}
     }
     @media(max-width:700px){.navlinks{gap:13px;font-size:11px}.navlinks a:nth-child(2){display:none}.hero{min-height:620px}.countdown{gap:6px}.time{width:76px;padding:13px 5px}.time strong{font-size:26px}.cards,.two{grid-template-columns:1fr}.section-head{display:block}.intro{margin-top:14px}.footer{gap:12px;flex-direction:column}}
+
+    /* Versteckte Silvester-Easter-Eggs */
+    #easter-overlay{position:fixed;inset:0;z-index:500;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(5,2,13,.88);backdrop-filter:blur(12px)}
+    #easter-overlay.show{display:flex;animation:popup-fade .2s ease-out}
+    .easter-card{position:relative;width:min(560px,100%);padding:34px 26px;text-align:center;border:2px solid rgba(255,225,138,.65);border-radius:26px;background:linear-gradient(145deg,#302044,#151023);box-shadow:0 0 70px rgba(255,131,200,.25),0 25px 90px #0009;overflow:hidden}
+    .easter-card h2{margin:8px 0 12px;font-size:clamp(28px,6vw,48px);line-height:1.08;background:linear-gradient(90deg,#ffe18a,#ff83c8,#83e8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .easter-card p{color:#f2e7ff;line-height:1.6;font-size:17px;margin:0 0 22px}
+    .easter-emoji{font-size:clamp(64px,15vw,108px);line-height:1.1;filter:drop-shadow(0 0 22px #ff83c877);animation:easter-bounce .8s ease-in-out infinite alternate}
+    .easter-close{border:0;border-radius:999px;padding:13px 22px;background:linear-gradient(100deg,#ffe18a,#ff83c8);color:#25132f;font-weight:900;cursor:pointer}
+    #easter-video{display:none;width:100%;aspect-ratio:16/9;border:0;border-radius:14px;margin:0 0 18px}
+    #easter-overlay.rickroll #easter-video{display:block}
+    #easter-overlay.sus-mode{background:rgba(90,0,0,.94)}
+    #easter-overlay.sus-mode .easter-card{border-color:#ff3333;background:linear-gradient(145deg,#5b1010,#180707);box-shadow:0 0 80px #ff000099}
+    #easter-overlay.sus-mode .easter-card h2{background:none;color:#ff4545;-webkit-text-fill-color:#ff4545}
+    #easter-overlay.windows-mode{background:rgba(0,0,0,.7);backdrop-filter:none}
+    #easter-overlay.windows-mode .easter-card{width:min(440px,100%);border:2px solid #ddd;border-radius:4px;background:#e8e8e8;color:#111;text-align:left;box-shadow:0 15px 60px #000}
+    #easter-overlay.windows-mode .easter-card h2{font-size:24px;color:#111;background:none;-webkit-text-fill-color:#111;letter-spacing:0}
+    #easter-overlay.windows-mode .easter-card p{color:#222;font-size:15px}
+    #easter-overlay.windows-mode .easter-emoji{font-size:42px;float:left;margin:0 16px 10px 0;animation:none}
+    #easter-overlay.windows-mode .easter-close{display:block;margin-left:auto;border-radius:3px;background:#ddd;color:#111;border:1px solid #888;padding:8px 24px}
+    .disco-ball-decoration{cursor:pointer;user-select:none;transition:filter .2s}
+    .disco-ball-decoration:active{filter:drop-shadow(0 0 35px #fff) saturate(2)}
+    @keyframes easter-bounce{from{transform:translateY(0) rotate(-5deg)}to{transform:translateY(-12px) rotate(5deg)}}
+    @keyframes sus-flash{0%,100%{filter:none}50%{filter:brightness(1.7)}}
+    @media(prefers-reduced-motion:reduce){.easter-emoji{animation:none!important}#easter-overlay.show{animation:none}}
   </style>
 </head>
 <body>
@@ -174,6 +199,9 @@
       <p id="song-error-message">Dieser Banger wurde aus Gründen des guten Geschmacks blockiert. Ed Sheeran &amp; Taylor Swift haben Hausverbot. 😭</p>
       <button id="song-error-close" type="button">Alles klar, Chef 🫡</button>
     </div>
+  </div>
+  <div id="easter-overlay" role="dialog" aria-modal="true" aria-labelledby="easter-title">
+    <div class="easter-card"><div class="easter-emoji" id="easter-emoji">🧌</div><h2 id="easter-title">GEHEIMMODUS</h2><p id="easter-message">Du hast etwas gefunden.</p><iframe id="easter-video" title="Rickroll" src="" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe><button class="easter-close" id="easter-close" type="button">Okay, ich benehme mich 🫡</button></div>
   </div>
   <header class="wrap nav"><a class="brand" href="#">S<span>/</span>26</a><nav class="navlinks"><a href="#infos">Die Party</a><a href="#anmeldung">Anmeldung</a><a href="#musik">Musikwünsche</a></nav><button class="cta" id="tv-mode-open" type="button" style="border:0;cursor:pointer">🖥️ Silvester-Modus</button><a class="cta" href="#anmeldung">Dabei sein ↗</a></header>
   <main>
@@ -304,6 +332,79 @@
       }
       button.disabled = false;
       button.textContent = 'Anmeldung absenden ↗';
+    });
+
+
+    // Geheime Easter Eggs – Sound wird erst nach einer Nutzerinteraktion erzeugt.
+    const easterOverlay=document.getElementById('easter-overlay');
+    const easterTitle=document.getElementById('easter-title');
+    const easterMessage=document.getElementById('easter-message');
+    const easterEmoji=document.getElementById('easter-emoji');
+    const easterVideo=document.getElementById('easter-video');
+    let easterAudio=null;
+    function easterSound(kind='pop'){
+      try{
+        const AudioCtx=window.AudioContext||window.webkitAudioContext;
+        if(!AudioCtx)return;
+        easterAudio=easterAudio||new AudioCtx();
+        if(easterAudio.state==='suspended')easterAudio.resume();
+        const now=easterAudio.currentTime;
+        const notes=kind==='alarm'?[880,660,880,660]:kind==='disco'?[523,659,784,1046]:kind==='error'?[220,165]:kind==='cage'?[392,523,659]:[660,880];
+        notes.forEach((freq,i)=>{
+          const osc=easterAudio.createOscillator(),gain=easterAudio.createGain();
+          osc.type=kind==='error'?'square':'sine';osc.frequency.setValueAtTime(freq,now+i*.12);
+          gain.gain.setValueAtTime(.0001,now+i*.12);gain.gain.exponentialRampToValueAtTime(.11,now+i*.12+.025);gain.gain.exponentialRampToValueAtTime(.0001,now+i*.12+.17);
+          osc.connect(gain);gain.connect(easterAudio.destination);osc.start(now+i*.12);osc.stop(now+i*.12+.19);
+        });
+      }catch(e){/* Sound ist ein Extra und darf die Website nie blockieren. */}
+    }
+    function showEaster(kind){
+      const content={
+        shrek:{emoji:'🧌',title:'WAS MACHST DU IN MEINEM SUMPF?!',message:'Du hast den geheimen Shrek-Modus gefunden. Zieh deine Zwiebel aus und verlass mein Grundstück. Danke.'},
+        sus:{emoji:'ඞ',title:'EMERGENCY MEETING!',message:'Dieser Gast ist SUS. Die Beweislage: absolut keine. Trotzdem wird jetzt diskutiert. Wer hat die Snacks sabotiert?'},
+        windows:{emoji:'🪟',title:'Fehler 404: Feierlaune nicht gefunden',message:'Das System kann deine Absage nicht verarbeiten. Bitte installiere mindestens 3 Liter gute Laune und versuche es erneut.'},
+        cage:{emoji:'🕶️',title:'YOU KNOW WHAT? NICOLAS CAGE.',message:'Du hast fünfmal auf den Countdown geklickt. Niemand weiß warum. Nicolas Cage ist trotzdem stolz auf dich.'},
+        disco:{emoji:'🪩',title:'DISCO OVERDRIVE AKTIVIERT',message:'Du hast die Kugel 10-mal getroffen. Die Nachbarn wurden informiert. Deine Hüften sind ab jetzt Eigentum der Tanzfläche.'},
+        rickroll:{emoji:'🕺',title:'DU WURDEST GERICHTSRICKROLLED',message:'Du dachtest, hier wäre ein geheimes Menü. Es war eine Falle. Respekt für den Einsatz.'}
+      }[kind];
+      if(!content)return;
+      easterOverlay.className='show'+(kind==='sus'?' sus-mode':'')+(kind==='windows'?' windows-mode':'')+(kind==='rickroll'?' rickroll':'');
+      easterEmoji.textContent=content.emoji;easterTitle.textContent=content.title;easterMessage.textContent=content.message;
+      easterVideo.src=kind==='rickroll'?'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1&rel=0':'';
+      easterSound(kind==='sus'?'alarm':kind==='windows'?'error':kind==='cage'?'cage':kind==='disco'?'disco':'pop');
+      if(kind==='disco')triggerDiscoBall();
+    }
+    function closeEaster(){easterOverlay.className='';easterVideo.src='';}
+    document.getElementById('easter-close').addEventListener('click',closeEaster);
+    easterOverlay.addEventListener('click',e=>{if(e.target===easterOverlay)closeEaster();});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape')closeEaster();});
+    // 1) Logo: Shrek-Sumpf. 2) Fünf Klicks auf den Countdown: Nicolas Cage.
+    document.querySelector('.brand').addEventListener('click',e=>{e.preventDefault();showEaster('shrek');});
+    let countdownClicks=0,countdownReset;
+    document.querySelector('.countdown').addEventListener('click',()=>{
+      countdownClicks++;clearTimeout(countdownReset);countdownReset=setTimeout(()=>countdownClicks=0,2600);
+      if(countdownClicks>=5){countdownClicks=0;showEaster('cage');}
+    });
+    // 3) Namen in der Gästeliste sind verdächtig. Jeder Klick löst den Alarm aus.
+    document.getElementById('guest-list').addEventListener('click',e=>{
+      if(e.target.closest('.guest-person'))showEaster('sus');
+    });
+    // 4) Absage-Auswahl: Windows hat eine Meinung dazu.
+    document.getElementById('attendance').addEventListener('change',e=>{
+      if(e.target.value==='Nein alles gudde')showEaster('windows');
+    });
+    // 5) Zehn Klicks auf die Disco-Kugel schalten den Overdrive frei.
+    const secretDisco=document.querySelector('.disco-ball-decoration');let discoClicks=0,discoReset;
+    secretDisco.addEventListener('click',()=>{
+      discoClicks++;clearTimeout(discoReset);discoReset=setTimeout(()=>discoClicks=0,3500);
+      if(discoClicks>=10){discoClicks=0;showEaster('disco');}
+    });
+    // 6) Sieben Klicks auf den Footer-Text: Rickroll-Falle.
+    const footerSecret=document.querySelector('.footer span:last-child');let footerClicks=0,footerReset;
+    footerSecret.style.cursor='default';
+    footerSecret.addEventListener('click',()=>{
+      footerClicks++;clearTimeout(footerReset);footerReset=setTimeout(()=>footerClicks=0,3500);
+      if(footerClicks>=7){footerClicks=0;showEaster('rickroll');}
     });
 
     const songForm = document.getElementById('song');
