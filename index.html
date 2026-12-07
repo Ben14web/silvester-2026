@@ -164,7 +164,33 @@
     @media(max-width:700px){.navlinks{gap:13px;font-size:11px}.navlinks a:nth-child(2){display:none}.hero{min-height:620px}.countdown{gap:6px}.time{width:76px;padding:13px 5px}.time strong{font-size:26px}.cards,.two{grid-template-columns:1fr}.section-head{display:block}.intro{margin-top:14px}.footer{gap:12px;flex-direction:column}}
 
     @media(prefers-reduced-motion:reduce){}
-  </style>
+  
+    /* Let's-party-Bereich: auf kleinen Displays ohne abgeschnittene Inhalte */
+    @media (max-width: 700px) {
+      #musik { overflow-x: clip; padding-left: 0; padding-right: 0; }
+      #musik .wrap { width: min(100% - 32px, 1120px); min-width: 0; }
+      #musik .section-head { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+      #musik .section-head > div { min-width: 0; max-width: 100%; }
+      #musik .section-head h2 { font-size: clamp(36px, 10vw, 52px); line-height: 1.08; overflow-wrap: anywhere; }
+      #musik .intro { width: 100%; max-width: 100%; margin: 0; overflow-wrap: anywhere; }
+      #musik .two { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+      #musik .panel { width: 100%; min-width: 0; max-width: 100%; padding: 20px 16px; box-sizing: border-box; }
+      #musik .panel h3, #musik .panel p { overflow-wrap: anywhere; }
+      #musik #song { min-width: 0; }
+      #musik #song > div:first-of-type { align-items: flex-start !important; }
+      #musik #spotify-connect { max-width: 100%; white-space: normal; }
+      #musik #spotify-status { min-width: 0; overflow-wrap: anywhere; }
+      #musik #song-entries, #musik .song-entry, #musik .songname { width: 100%; min-width: 0; box-sizing: border-box; }
+      #musik #song .cta { width: 100%; white-space: normal; }
+      #musik #song-note { overflow-wrap: anywhere; }
+      #musik #song-list { min-width: 0; width: 100%; }
+      #musik #song-list > div { min-width: 0; flex-wrap: wrap; }
+      #musik #song-list > div > div { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+      #musik #song-list iframe { display: block; width: 100% !important; max-width: 100% !important; min-width: 0 !important; flex: 1 1 100%; }
+      #musik .disco-ball-decoration { right: 12px; top: 8px; font-size: 46px; opacity: .8; }
+      #musik .light-beam { opacity: .18; filter: blur(9px); }
+    }
+</style>
 </head>
 <body>
   <canvas id="fireworks" aria-hidden="true"></canvas>
