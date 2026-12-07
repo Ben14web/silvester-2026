@@ -1,4 +1,5 @@
 name: Deploy website to GitHub Pages
+# Automatically publish every update pushed to main.
 
 on:
   push:
