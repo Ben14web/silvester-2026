@@ -196,7 +196,7 @@
     </div></section>
     <section id="musik"><div class="disco-lightshow" aria-hidden="true"><div class="disco-ball-decoration">🪩</div><span class="light-beam"></span><span class="light-beam"></span><span class="light-beam"></span><span class="light-beam"></span><span class="light-beam"></span><span class="light-beam"></span></div><div class="wrap"><div class="section-head"><div><div class="kicker">Du bestimmst den Sound</div><h2>Let's partyyy</h2></div><p class="intro">Welche Banger dürfen auf keinen Fall fehlen? Taylor Swift und Ed Sheeran verboten!</p></div>
       <div class="two"><div class="panel"><h3>Bring den Vibe mit.</h3><p>Du kannst einen Song mit Interpret eintragen oder direkt einen Spotify-Link teilen. Es gibt keine Abstimmung – wir sammeln einfach eure Wünsche.</p><div id="song-list" class="form-note" aria-live="polite">Musikwünsche werden geladen …</div><span class="pill">Song + Interpret</span><span class="pill">Spotify-Link</span><span class="pill">Nur Wünsche, kein Voting</span></div>
-      <form class="panel" id="song"><h3>Musikwünsche einreichen</h3><div id="song-entries"><div class="song-entry" style="margin-bottom:14px"><label class="field">Song 1 – Titel & Interpret</label><input class="songname" placeholder="z. B. Songtitel – Artist"><label class="field">Spotify-Link (optional)</label><input class="spotify" type="url" placeholder="https://open.spotify.com/…"></div></div><button class="pill" id="add-song" type="button" style="cursor:pointer;margin:4px 0 12px">＋ Weiteren Song hinzufügen</button><label class="field" for="songby">Dein Name</label><input id="songby" placeholder="Wer wünscht sich die Songs?"><button class="cta" type="submit" style="border:0;cursor:pointer;margin-top:18px">Musikwünsche absenden ↗</button><div class="form-note" id="song-note">Du kannst mehrere Songs auf einmal einreichen. Jeder Song wird einzeln gespeichert und mit allen geteilt.</div></form></div>
+      <form class="panel" id="song"><h3>Musikwünsche einreichen</h3><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0 18px"><button class="pill" id="spotify-connect" type="button" style="cursor:pointer">🎧 Spotify verbinden</button><span class="form-note" id="spotify-status" style="margin:0">Spotify ist noch nicht verbunden.</span></div><div id="song-entries"><div class="song-entry" style="margin-bottom:14px"><label class="field">Song 1 – Titel & Interpret</label><input class="songname" placeholder="z. B. Songtitel – Artist"><label class="field">Spotify-Link (optional)</label><input class="spotify" type="url" placeholder="https://open.spotify.com/…"></div></div><button class="pill" id="add-song" type="button" style="cursor:pointer;margin:4px 0 12px">＋ Weiteren Song hinzufügen</button><label class="field" for="songby">Dein Name</label><input id="songby" placeholder="Wer wünscht sich die Songs?"><button class="cta" type="submit" style="border:0;cursor:pointer;margin-top:18px">Musikwünsche absenden ↗</button><div class="form-note" id="song-note">Du kannst mehrere Songs auf einmal einreichen. Jeder Song wird einzeln gespeichert und mit allen geteilt.</div></form></div>
     </div></section>
   </main>
   <div id="tv-mode" role="dialog" aria-modal="true" aria-label="Silvester Countdown"><div class="tv-content"><div class="tv-eyebrow">31. Dezember 2026 · Würzburg</div><div class="tv-title">SILVESTER 2026</div><div class="tv-countdown"><div class="tv-unit"><strong id="tv-days">—</strong><small>Tage</small></div><div class="tv-unit"><strong id="tv-hours">—</strong><small>Stunden</small></div><div class="tv-unit"><strong id="tv-minutes">—</strong><small>Minuten</small></div><div class="tv-unit"><strong id="tv-seconds">—</strong><small>Sekunden</small></div></div><div class="tv-subtitle" id="tv-message">Das neue Jahr kommt und wir auch 💦</div><button class="tv-exit" id="tv-mode-close" type="button">Modus beenden ✕</button></div></div>
@@ -376,21 +376,34 @@
       }
       button.disabled = true;
       button.textContent = 'Wird gesendet …';
-      const { error } = await supabase.from('song_requests').insert(
-        accepted.map(song => ({
-          song_artist: song.song_artist || null,
-          spotify_url: song.spotify_url || null,
-          requested_by: requested_by || null
-        }))
-      );
-      songNote.textContent = error
-        ? 'Die Musikwünsche konnten leider nicht gespeichert werden. Bitte prüfe deine Angaben und versuche es erneut.'
-        : blocked.length
-          ? 'Einige Musikwünsche wurden wegen eines mysteriösen Systemfehlers blockiert. Der Rest wurde gespeichert. 😎'
-          : accepted.length === 1
-            ? 'Danke! Dein Musikwunsch wurde gespeichert.'
-            : 'Danke! Deine ' + accepted.length + ' Musikwünsche wurden gespeichert.';
-      if (!error) {
+      button.disabled = true;
+      button.textContent = 'Wird gesendet …';
+      let savedCount=0, failed=[];
+      const connected=await refreshSpotifyStatus();
+      for(const song of accepted){
+        if(!connected){failed.push(song.song_artist+' (Spotify nicht verbunden)');continue;}
+        const parts=song.song_artist.split(/\\s+[–—-]\\s+/);
+        const title=parts.length>1?parts.slice(0,-1).join(' - ').trim():song.song_artist;
+        const artist=parts.length>1?parts[parts.length-1].trim():'';
+        try{
+          const spotifyRes=await fetch(spotifyFunction+'?action=add',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title,artist})});
+          const spotifyData=await spotifyRes.json();
+          if(!spotifyRes.ok) throw new Error(spotifyData.error||'Spotify-Fehler');
+          const {error}=await supabase.from('song_requests').insert({
+            song_artist:spotifyData.track.name+' – '+spotifyData.track.artist,
+            spotify_url:spotifyData.track.url,
+            requested_by:requested_by||null,
+            spotify_track_name:spotifyData.track.name,
+            spotify_artist:spotifyData.track.artist,
+            spotify_album_image:spotifyData.track.image
+          });
+          if(error) throw new Error('Song hinzugefügt, aber Anzeige konnte nicht gespeichert werden.');
+          savedCount++;
+        }catch(err){failed.push(song.song_artist+': '+(err.message||'Fehler'));}
+      }
+      const error=failed.length>0;
+      songNote.textContent=savedCount+' Song(s) direkt zur Spotify-Playlist hinzugefügt.'+(failed.length?' Nicht geklappt: '+failed.join(' | '):'');
+      if (savedCount>0) {
         if (blocked.length) showSongErrorPopup(blocked.length + ' Song(s) von Ed Sheeran oder Taylor Swift wurden aus Gründen des guten Geschmacks blockiert. Der Rest deiner Musikwünsche wurde gespeichert. 😎');
         triggerDiscoBall();
         songForm.reset();
@@ -440,25 +453,48 @@
     async function loadSongRequests() {
       const list = document.getElementById('song-list');
       const { data, error } = await supabase.from('song_requests')
-        .select('song_artist,spotify_url,requested_by').order('created_at',{ascending:false});
+        .select('song_artist,spotify_url,requested_by,spotify_track_name,spotify_artist,spotify_album_image').order('created_at',{ascending:false});
       list.replaceChildren();
       if (error) { list.textContent = 'Die Musikwünsche sind gerade nicht verfügbar.'; return; }
       if (!data.length) { list.textContent = 'Noch keine Musikwünsche eingegangen.'; return; }
       addLine(list, 'Eure bisherigen Wünsche');
       data.forEach(x=>{
-        const text = [x.song_artist, x.requested_by ? 'von '+x.requested_by : ''].filter(Boolean).join(' · ');
         const row = document.createElement('div');
-        row.style.cssText = 'padding:9px 0;border-bottom:1px solid var(--line);line-height:1.5';
-        if (x.spotify_url) {
-          const link = document.createElement('a');
-          link.href = x.spotify_url; link.target = '_blank'; link.rel = 'noopener noreferrer';
-          link.textContent = text || 'Spotify-Link öffnen';
-          link.style.textDecoration = 'underline';
-          row.appendChild(link);
-        } else row.textContent = text;
+        row.style.cssText = 'display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);line-height:1.4';
+        if (x.spotify_album_image) {
+          const cover=document.createElement('img');cover.src=x.spotify_album_image;cover.alt='Albumcover';cover.loading='lazy';
+          cover.style.cssText='width:54px;height:54px;object-fit:cover;border-radius:8px;flex-shrink:0';row.appendChild(cover);
+        }
+        const details=document.createElement('div');details.style.minWidth='0';details.style.flex='1';
+        const title=document.createElement('div');title.style.fontWeight='700';title.textContent=x.spotify_track_name||x.song_artist||'Unbekannter Song';details.appendChild(title);
+        if(x.spotify_artist){const artist=document.createElement('div');artist.style.color='var(--muted)';artist.style.fontSize='13px';artist.textContent=x.spotify_artist;details.appendChild(artist);}
+        const by=document.createElement('div');by.style.cssText='font-size:12px;color:var(--muted);margin-top:3px';by.textContent=x.requested_by?'gewünscht von '+x.requested_by:'';details.appendChild(by);
+        row.appendChild(details);
+        if(x.spotify_url){const link=document.createElement('a');link.href=x.spotify_url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Anhören ↗';link.className='pill';link.style.cssText='white-space:nowrap;font-size:12px';row.appendChild(link);}
         list.appendChild(row);
       });
     }
+    const spotifyFunction='https://bpwllbrapacjwwdozzbt.supabase.co/functions/v1/spotify-connect';
+    const spotifyStatus=document.getElementById('spotify-status');
+    async function refreshSpotifyStatus(){
+      try{
+        const response=await fetch(spotifyFunction+'?action=status');
+        const result=await response.json();
+        spotifyStatus.textContent=result.connected?'✓ Spotify verbunden'+(result.user?' als '+result.user:''):'Spotify ist noch nicht verbunden.';
+        spotifyStatus.style.color=result.connected?'#a7f3d0':'var(--muted)';
+        return !!result.connected;
+      }catch{spotifyStatus.textContent='Spotify-Status gerade nicht verfügbar.';return false;}
+    }
+    document.getElementById('spotify-connect').addEventListener('click',()=>{window.location.href=spotifyFunction+'?action=start';});
+    const spotifyParams=new URLSearchParams(window.location.search);
+    if(spotifyParams.get('spotify')==='connected'){
+      spotifyStatus.textContent='✓ Spotify erfolgreich verbunden!';spotifyStatus.style.color='#a7f3d0';
+      history.replaceState({},'',window.location.pathname+'#music');
+    }else if(spotifyParams.get('spotify')==='error'){
+      spotifyStatus.textContent='Spotify-Verbindung abgebrochen oder fehlgeschlagen.'; 
+      history.replaceState({},'',window.location.pathname+'#music');
+    }else refreshSpotifyStatus();
+
     loadGuestList();
     loadSongRequests();
   </script></body></html>
