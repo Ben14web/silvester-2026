@@ -176,9 +176,6 @@
     #easter-overlay.has-gif #easter-image{display:block}
     #easter-overlay.has-gif .easter-emoji{display:none}
     #easter-overlay.rickroll #easter-video{display:block}
-    #easter-overlay.sus-mode{background:rgba(90,0,0,.94)}
-    #easter-overlay.sus-mode .easter-card{border-color:#ff3333;background:linear-gradient(145deg,#5b1010,#180707);box-shadow:0 0 80px #ff000099}
-    #easter-overlay.sus-mode .easter-card h2{background:none;color:#ff4545;-webkit-text-fill-color:#ff4545}
     #easter-overlay.windows-mode{background:rgba(0,0,0,.7);backdrop-filter:none}
     #easter-overlay.windows-mode .easter-card{width:min(440px,100%);border:2px solid #ddd;border-radius:4px;background:#e8e8e8;color:#111;text-align:left;box-shadow:0 15px 60px #000}
     #easter-overlay.windows-mode .easter-card h2{font-size:24px;color:#111;background:none;-webkit-text-fill-color:#111;letter-spacing:0}
@@ -365,7 +362,6 @@
     function showEaster(kind){
       const content={
         shrek:{emoji:'🧌',title:'WAS MACHST DU IN MEINEM SUMPF?!',message:'Du hast den geheimen Shrek-Modus gefunden. Zieh deine Zwiebel aus und verlass mein Grundstück. Danke.'},
-        sus:{emoji:'ඞ',title:'EMERGENCY MEETING!',message:'Dieser Gast ist SUS. Die Beweislage: absolut keine. Trotzdem wird jetzt diskutiert. Wer hat die Snacks sabotiert?'},
         windows:{emoji:'🪟',title:'Fehler 404: Feierlaune nicht gefunden',message:'Das System kann deine Absage nicht verarbeiten. Bitte installiere mindestens 3 Liter gute Laune und versuche es erneut.'},
         cage:{emoji:'🕶️',title:'YOU KNOW WHAT? NICOLAS CAGE.',message:'Du hast fünfmal auf den Countdown geklickt. Niemand weiß warum. Nicolas Cage ist trotzdem stolz auf dich.'},
         disco:{emoji:'🪩',title:'DISCO OVERDRIVE AKTIVIERT',message:'Du hast die Kugel 10-mal getroffen. Die Nachbarn wurden informiert. Deine Hüften sind ab jetzt Eigentum der Tanzfläche.'},
@@ -373,49 +369,32 @@
         leo:{emoji:'🥂',title:'DER HAT VERSTANDEN, WORUM ES HEUTE GEHT.',message:'Ein Mann mit Geschmack. Auf einen legendären Abend!'}
       }[kind];
       if(!content)return;
-      const gifIds={shrek:'w0Yvfz6DmYrSo7kunK',sus:'qZ9iNZWNTgn3eqCczJ',windows:'hv5AEBpH3ZyNoRnABG',cage:'1TEKsGcFJCmSjfm7DW',disco:'cc3pELo1psapqusxEK',leo:'MbAKUHalQaYyn0fwib'};
-      easterOverlay.className='show'+(kind==='sus'?' sus-mode':'')+(kind==='windows'?' windows-mode':'')+(kind==='rickroll'?' rickroll':'')+(gifIds[kind]?' has-gif':'');
+      const gifIds={shrek:'w0Yvfz6DmYrSo7kunK',windows:'hv5AEBpH3ZyNoRnABG',cage:'1TEKsGcFJCmSjfm7DW',disco:'cc3pELo1psapqusxEK',leo:'MbAKUHalQaYyn0fwib'};
+      easterOverlay.className='show'+(kind==='windows'?' windows-mode':'')+(kind==='rickroll'?' rickroll':'')+(gifIds[kind]?' has-gif':'');
       easterEmoji.textContent=content.emoji;easterTitle.textContent=content.title;easterMessage.textContent=content.message;
       easterVideo.src=kind==='rickroll'?'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1&rel=0':'';
       easterImage.src=gifIds[kind]?'https://media.giphy.com/media/'+gifIds[kind]+'/giphy.gif':'';
-      easterSound(kind==='sus'?'alarm':kind==='windows'?'error':kind==='cage'?'cage':kind==='disco'?'disco':'pop');
+      easterSound(kind==='windows'?'error':kind==='cage'?'cage':kind==='disco'?'disco':'pop');
       if(kind==='disco')triggerDiscoBall();
     }
     function closeEaster(){easterOverlay.className='';easterVideo.src='';easterImage.src='';}
     document.getElementById('easter-close').addEventListener('click',closeEaster);
     easterOverlay.addEventListener('click',e=>{if(e.target===easterOverlay)closeEaster();});
     document.addEventListener('keydown',e=>{if(e.key==='Escape')closeEaster();});
-    // 1) Logo: Shrek-Sumpf. 2) Fünf Klicks auf den Countdown: Nicolas Cage.
+    // Jedes Easter Egg löst mit genau einem Klick aus.
     document.querySelector('.brand').addEventListener('click',e=>{e.preventDefault();showEaster('shrek');});
-    let countdownClicks=0,countdownReset;
-    document.querySelector('.countdown').addEventListener('click',()=>{
-      countdownClicks++;clearTimeout(countdownReset);countdownReset=setTimeout(()=>countdownClicks=0,2600);
-      if(countdownClicks>=5){countdownClicks=0;showEaster('cage');}
-    });
-    // 3) Namen in der Gästeliste sind verdächtig. Jeder Klick löst den Alarm aus.
-    document.getElementById('guest-list').addEventListener('click',e=>{
-      if(e.target.closest('.guest-person'))showEaster('sus');
-    });
-    // 4) Absage-Auswahl: Windows hat eine Meinung dazu.
+    document.querySelector('.countdown').addEventListener('click',()=>showEaster('cage'));
+    // Absage-Auswahl: Windows-Fehlermeldung.
     document.getElementById('attendance').addEventListener('change',e=>{
       if(e.target.value==='Nein alles gudde')showEaster('windows');
     });
-    // 5) Zehn Klicks auf die Disco-Kugel schalten den Overdrive frei.
-    const secretDisco=document.querySelector('.disco-ball-decoration');let discoClicks=0,discoReset;
-    secretDisco.addEventListener('click',()=>{
-      discoClicks++;clearTimeout(discoReset);discoReset=setTimeout(()=>discoClicks=0,3500);
-      if(discoClicks>=10){discoClicks=0;showEaster('disco');}
-    });
-    // 6) Sieben Klicks auf den Footer-Text: Rickroll-Falle.
-    const footerSecret=document.querySelector('.footer span:last-child');let footerClicks=0,footerReset;
-    footerSecret.style.cursor='default';
-    footerSecret.addEventListener('click',()=>{
-      footerClicks++;clearTimeout(footerReset);footerReset=setTimeout(()=>footerClicks=0,3500);
-      if(footerClicks>=7){footerClicks=0;showEaster('rickroll');}
-    });
-
-
-    // 7) Leonardo-DiCaprio-Moment: Klick auf „Dinner & Drinks“.
+    // Ein Klick auf die Discokugel: Disco Overdrive.
+    document.querySelector('.disco-ball-decoration').addEventListener('click',()=>showEaster('disco'));
+    // Ein Klick auf den Footer-Text: Rickroll.
+    const footerSecret=document.querySelector('.footer span:last-child');
+    footerSecret.style.cursor='pointer';
+    footerSecret.addEventListener('click',()=>showEaster('rickroll'));
+    // Ein Klick auf „Dinner & Drinks“: Leonardo-DiCaprio-Moment.
     [...document.querySelectorAll('.card h3')].find(el=>el.textContent.trim()==='Dinner & Drinks')
       ?.addEventListener('click',()=>showEaster('leo'));
 
