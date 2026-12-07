@@ -111,7 +111,56 @@
     @keyframes disco-source{from{opacity:.55;transform:translateX(-50%) scale(.8)}to{opacity:1;transform:translateX(-50%) scale(1.18)}}
     @media(prefers-reduced-motion:reduce){#musik .light-beam,#musik>.disco-lightshow:before{animation:none}}
 
-    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card{transition:none}}
+    /* Feine Interaktionen und bessere Bedienbarkeit */
+    a,button,.cta,.pill{ -webkit-tap-highlight-color:transparent }
+    .navlinks a{transition:color .2s ease, text-shadow .2s ease}
+    .navlinks a:hover{color:var(--gold);text-shadow:0 0 16px rgba(255,225,138,.45)}
+    .cta,button{transition:transform .2s ease,filter .2s ease,box-shadow .2s ease}
+    .cta:active,button:active{transform:scale(.97)}
+    button:disabled{opacity:.6;cursor:wait}
+    input,textarea,select{transition:border-color .2s ease,box-shadow .2s ease}
+    .panel{transition:transform .25s ease,border-color .25s ease}
+    .panel:hover{border-color:rgba(196,160,255,.38)}
+    .guest-person{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+    .guest-avatar{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border-radius:50%;font-weight:900;font-size:12px;color:#21132f;background:linear-gradient(135deg,var(--gold),var(--pink),var(--violet));box-shadow:0 4px 16px rgba(196,160,255,.2)}
+    .guest-person-name{font-weight:750;color:#fff;line-height:1.35}
+    .guest-person-meta{font-size:12px;color:var(--muted);margin-top:3px}
+    .guest-group-title{margin:18px 0 5px;color:var(--cyan);font-size:12px;font-weight:850;letter-spacing:.13em;text-transform:uppercase}
+    .guest-summary{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 8px}
+    .guest-summary .pill{margin:0}
+    .disco-ball-decoration{position:absolute;z-index:1;right:clamp(18px,7vw,90px);top:22px;font-size:clamp(48px,8vw,82px);filter:drop-shadow(0 0 18px rgba(255,225,138,.65));transform-origin:50% -80px;animation:disco-swing 5s ease-in-out infinite}
+    .disco-ball-decoration:before{content:"";position:absolute;width:2px;height:48px;background:linear-gradient(#fff,rgba(255,255,255,.1));left:50%;bottom:75%;transform:translateX(-50%)}
+    @keyframes disco-swing{0%,100%{transform:rotate(-13deg)}50%{transform:rotate(13deg)}}
+    #tv-mode{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;text-align:center;padding:5vw;background:radial-gradient(ellipse at 50% 20%,rgba(160,93,255,.38),transparent 55%),linear-gradient(145deg,#100b20,#241239 55%,#100d22)}
+    #tv-mode.show{display:flex}
+    .tv-content{width:min(1200px,100%)}
+    .tv-eyebrow{font-size:clamp(14px,2vw,24px);letter-spacing:.3em;text-transform:uppercase;color:var(--gold);font-weight:850}
+    .tv-title{font-size:clamp(48px,11vw,150px);font-weight:950;letter-spacing:-.08em;line-height:1;margin:24px 0;background:linear-gradient(100deg,#fff,#e0caff,#ffadd8);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .tv-countdown{display:flex;justify-content:center;gap:clamp(8px,2vw,24px);margin:clamp(24px,5vh,60px) 0}
+    .tv-unit{min-width:0;flex:1;max-width:210px;padding:clamp(14px,3vw,30px) 8px;border:1px solid rgba(255,255,255,.2);border-radius:22px;background:rgba(255,255,255,.07);backdrop-filter:blur(12px)}
+    .tv-unit strong{display:block;font-size:clamp(34px,7vw,88px);font-variant-numeric:tabular-nums;letter-spacing:-.06em}
+    .tv-unit small{font-size:clamp(10px,1.3vw,15px);color:#d8c8f2;text-transform:uppercase;letter-spacing:.16em}
+    .tv-subtitle{color:#e5d9fa;font-size:clamp(16px,2vw,24px)}
+    .tv-exit{margin-top:34px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);color:white;padding:13px 22px;border-radius:999px;cursor:pointer}
+    body.tv-active{overflow:hidden}
+    @media(max-width:700px){
+      .nav{height:auto;min-height:68px;gap:10px;flex-wrap:wrap;padding:12px 0}
+      .navlinks{gap:12px;flex:1;justify-content:flex-end}
+      .navlinks a{padding:10px 0}
+      .nav>.cta{min-height:44px;padding:12px 16px}
+      .cta,button,.pill{min-height:44px}
+      input,textarea,select{font-size:16px;min-height:48px}
+      textarea{min-height:100px}
+      .disco-ball-decoration{top:12px;right:18px;font-size:48px;opacity:.8}
+      .guest-avatar{width:36px;height:36px;flex-basis:36px}
+      .tv-countdown{gap:5px}
+      .tv-unit{padding:13px 4px;border-radius:13px}
+      .tv-unit small{letter-spacing:.08em}
+    }
+    @media(prefers-reduced-motion:reduce){
+      html{scroll-behavior:auto}.card,.panel,.cta,button,.navlinks a,input,textarea,select{transition:none}
+      .disco-ball-decoration{animation:none}
+    }
     @media(max-width:700px){.navlinks{gap:13px;font-size:11px}.navlinks a:nth-child(2){display:none}.hero{min-height:620px}.countdown{gap:6px}.time{width:76px;padding:13px 5px}.time strong{font-size:26px}.cards,.two{grid-template-columns:1fr}.section-head{display:block}.intro{margin-top:14px}.footer{gap:12px;flex-direction:column}}
   </style>
 </head>
@@ -126,7 +175,7 @@
       <button id="song-error-close" type="button">Alles klar, Chef 🫡</button>
     </div>
   </div>
-  <header class="wrap nav"><a class="brand" href="#">S<span>/</span>26</a><nav class="navlinks"><a href="#infos">Die Party</a><a href="#anmeldung">Anmeldung</a><a href="#musik">Musikwünsche</a></nav><a class="cta" href="#anmeldung">Dabei sein ↗</a></header>
+  <header class="wrap nav"><a class="brand" href="#">S<span>/</span>26</a><nav class="navlinks"><a href="#infos">Die Party</a><a href="#anmeldung">Anmeldung</a><a href="#musik">Musikwünsche</a></nav><button class="cta" id="tv-mode-open" type="button" style="border:0;cursor:pointer">🖥️ Silvester-Modus</button><a class="cta" href="#anmeldung">Dabei sein ↗</a></header>
   <main>
     <div class="wrap hero">
       <div class="eyebrow">Einladung · 31. Dezember 2026 · Würzburg</div>
@@ -145,11 +194,12 @@
       <div class="two"><div class="panel"><h3>Gästeliste</h3><p>Hier seht ihr, wer mit uns ins neue Jahr feiert.</p><div id="guest-list" class="form-note" aria-live="polite">Gästeliste wird geladen …</div><span class="pill">Zu- oder Absage</span><span class="pill">Mehrere Begleitpersonen</span><span class="pill">Nachricht bleibt privat</span></div>
       <form class="panel" id="rsvp"><h3>Deine Rückmeldung</h3><label class="field" for="guest">Dein Spitzname</label><input id="guest" required placeholder="Spitzname"><label class="field" for="real-name">Dein richtiger Name</label><input id="real-name" required placeholder="Vor- und Nachname"><label class="field" for="attendance">Bist du dabei?</label><select id="attendance"><option>Jaaa ich komme💦💦</option><option>Nein alles gudde</option></select><label class="field" for="companions">Begleitpersonen (Namen, optional)</label><textarea id="companions" placeholder="Namen deiner Begleitpersonen"></textarea><label class="field" for="message">Nachricht (optional)</label><textarea id="message" placeholder="Was du uns noch sagen möchtest …"></textarea><button class="cta" type="submit" style="border:0;cursor:pointer;margin-top:18px">Anmeldung absenden ↗</button><div class="form-note" id="rsvp-note">Deine Rückmeldung wird gespeichert und erscheint in der Gästeliste.</div></form></div>
     </div></section>
-    <section id="musik"><div class="disco-lightshow" aria-hidden="true"><span class="light-beam"></span><span class="light-beam"></span><span class="light-beam"></span><span class="light-beam"></span><span class="light-beam"></span><span class="light-beam"></span></div><div class="wrap"><div class="section-head"><div><div class="kicker">Du bestimmst den Sound</div><h2>Let's partyyy</h2></div><p class="intro">Welche Banger dürfen auf keinen Fall fehlen? Taylor Swift und Ed Sheeran verboten!</p></div>
+    <section id="musik"><div class="disco-lightshow" aria-hidden="true"><div class="disco-ball-decoration">🪩</div><span class="light-beam"></span><span class="light-beam"></span><span class="light-beam"></span><span class="light-beam"></span><span class="light-beam"></span><span class="light-beam"></span></div><div class="wrap"><div class="section-head"><div><div class="kicker">Du bestimmst den Sound</div><h2>Let's partyyy</h2></div><p class="intro">Welche Banger dürfen auf keinen Fall fehlen? Taylor Swift und Ed Sheeran verboten!</p></div>
       <div class="two"><div class="panel"><h3>Bring den Vibe mit.</h3><p>Du kannst einen Song mit Interpret eintragen oder direkt einen Spotify-Link teilen. Es gibt keine Abstimmung – wir sammeln einfach eure Wünsche.</p><div id="song-list" class="form-note" aria-live="polite">Musikwünsche werden geladen …</div><span class="pill">Song + Interpret</span><span class="pill">Spotify-Link</span><span class="pill">Nur Wünsche, kein Voting</span></div>
       <form class="panel" id="song"><h3>Musikwünsche einreichen</h3><div id="song-entries"><div class="song-entry" style="margin-bottom:14px"><label class="field">Song 1 – Titel & Interpret</label><input class="songname" placeholder="z. B. Songtitel – Artist"><label class="field">Spotify-Link (optional)</label><input class="spotify" type="url" placeholder="https://open.spotify.com/…"></div></div><button class="pill" id="add-song" type="button" style="cursor:pointer;margin:4px 0 12px">＋ Weiteren Song hinzufügen</button><label class="field" for="songby">Dein Name</label><input id="songby" placeholder="Wer wünscht sich die Songs?"><button class="cta" type="submit" style="border:0;cursor:pointer;margin-top:18px">Musikwünsche absenden ↗</button><div class="form-note" id="song-note">Du kannst mehrere Songs auf einmal einreichen. Jeder Song wird einzeln gespeichert und mit allen geteilt.</div></form></div>
     </div></section>
   </main>
+  <div id="tv-mode" role="dialog" aria-modal="true" aria-label="Silvester Countdown"><div class="tv-content"><div class="tv-eyebrow">31. Dezember 2026 · Würzburg</div><div class="tv-title">SILVESTER 2026</div><div class="tv-countdown"><div class="tv-unit"><strong id="tv-days">—</strong><small>Tage</small></div><div class="tv-unit"><strong id="tv-hours">—</strong><small>Stunden</small></div><div class="tv-unit"><strong id="tv-minutes">—</strong><small>Minuten</small></div><div class="tv-unit"><strong id="tv-seconds">—</strong><small>Sekunden</small></div></div><div class="tv-subtitle" id="tv-message">Das neue Jahr kommt und wir auch 💦</div><button class="tv-exit" id="tv-mode-close" type="button">Modus beenden ✕</button></div></div>
   <footer class="wrap footer"><span> SILVESTER 2026 · WÜRZBURG</span><span>Auf eine unvergessliche Nacht ✦</span></footer>
   <script type="module">
     import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/+esm';
@@ -208,8 +258,20 @@
       let d=Math.max(0,target-Date.now());
       const vals={days:Math.floor(d/86400000),hours:Math.floor(d%86400000/3600000),minutes:Math.floor(d%3600000/60000),seconds:Math.floor(d%60000/1000)};
       for(const [id,n] of Object.entries(vals)) document.getElementById(id).textContent=String(n).padStart(2,'0');
+      const midnight=Math.max(0,new Date('2027-01-01T00:00:00+01:00').getTime()-Date.now());
+      const tvVals={ 'tv-days':Math.floor(midnight/86400000),'tv-hours':Math.floor(midnight%86400000/3600000),'tv-minutes':Math.floor(midnight%3600000/60000),'tv-seconds':Math.floor(midnight%60000/1000) };
+      for(const [id,n] of Object.entries(tvVals)){const el=document.getElementById(id);if(el)el.textContent=String(n).padStart(2,'0');}
+      const tvMessage=document.getElementById('tv-message');if(tvMessage)tvMessage.textContent=midnight===0?'FROHES NEUES JAHR! 🥂✨':'Noch bis Mitternacht – macht euch bereit!';
     }
     tick(); setInterval(tick,1000);
+
+    const tvMode=document.getElementById('tv-mode');
+    async function openTvMode(){tvMode.classList.add('show');document.body.classList.add('tv-active');if(document.documentElement.requestFullscreen){try{await document.documentElement.requestFullscreen();}catch(e){/* Vollbild kann vom Browser blockiert werden; der Modus funktioniert trotzdem. */}}}
+    async function closeTvMode(){tvMode.classList.remove('show');document.body.classList.remove('tv-active');if(document.fullscreenElement&&document.exitFullscreen){try{await document.exitFullscreen();}catch(e){/* Browser hat Vollbild bereits beendet. */}}}
+    document.getElementById('tv-mode-open').addEventListener('click',openTvMode);
+    document.getElementById('tv-mode-close').addEventListener('click',closeTvMode);
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&tvMode.classList.contains('show'))closeTvMode();});
+    document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&tvMode.classList.contains('show')){tvMode.classList.remove('show');document.body.classList.remove('tv-active');}});
 
     const rsvpForm = document.getElementById('rsvp');
     const rsvpNote = document.getElementById('rsvp-note');
@@ -359,12 +421,21 @@
       if (!data.length) { list.textContent = 'Noch keine Rückmeldungen – sei der oder die Erste!'; return; }
       const yes = data.filter(x=>x.attending);
       const no = data.filter(x=>!x.attending);
-      addLine(list, 'Dabei ('+yes.length+')');
-      yes.forEach(x=>addLine(list, x.name + (x.companions?.length ? ' + '+x.companions.join(', ') : '')));
-      if (no.length) {
-        addLine(list, 'Leider nicht dabei ('+no.length+')');
-        no.forEach(x=>addLine(list,x.name));
+      const summary=document.createElement('div');summary.className='guest-summary';
+      const yesPill=document.createElement('span');yesPill.className='pill';yesPill.textContent='🎉 Dabei: '+yes.length;summary.appendChild(yesPill);
+      const noPill=document.createElement('span');noPill.className='pill';noPill.textContent='✦ Nicht dabei: '+no.length;summary.appendChild(noPill);list.appendChild(summary);
+      function renderGuest(person,attending){
+        const row=document.createElement('div');row.className='guest-person';
+        const avatar=document.createElement('div');avatar.className='guest-avatar';avatar.textContent=(person.name||'?').trim().slice(0,2).toUpperCase();
+        const details=document.createElement('div');details.style.minWidth='0';
+        const name=document.createElement('div');name.className='guest-person-name';name.textContent=person.name;
+        details.appendChild(name);
+        if(attending&&person.companions?.length){const meta=document.createElement('div');meta.className='guest-person-meta';meta.textContent='+ '+person.companions.join(', ');details.appendChild(meta);}
+        row.append(avatar,details);list.appendChild(row);
       }
+      const yesTitle=document.createElement('div');yesTitle.className='guest-group-title';yesTitle.textContent='🎉 Wir feiern zusammen';list.appendChild(yesTitle);
+      yes.forEach(x=>renderGuest(x,true));
+      if(no.length){const noTitle=document.createElement('div');noTitle.className='guest-group-title';noTitle.textContent='Diesmal leider nicht';list.appendChild(noTitle);no.forEach(x=>renderGuest(x,false));}
     }
     async function loadSongRequests() {
       const list = document.getElementById('song-list');
