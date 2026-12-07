@@ -172,9 +172,9 @@
     .easter-emoji{font-size:clamp(64px,15vw,108px);line-height:1.1;filter:drop-shadow(0 0 22px #ff83c877);animation:easter-bounce .8s ease-in-out infinite alternate}
     .easter-close{border:0;border-radius:999px;padding:13px 22px;background:linear-gradient(100deg,#ffe18a,#ff83c8);color:#25132f;font-weight:900;cursor:pointer}
     #easter-video{display:none;width:100%;aspect-ratio:16/9;border:0;border-radius:14px;margin:0 0 18px}
-    #easter-image{display:none;width:min(100%,460px);max-height:300px;object-fit:contain;border-radius:16px;margin:0 auto 18px;box-shadow:0 12px 35px #0008}
-    #easter-overlay.leo-mode #easter-image{display:block}
-    #easter-overlay.leo-mode .easter-emoji{display:none}
+    #easter-image{display:none;width:min(100%,460px);max-height:300px;object-fit:contain;border-radius:16px;margin:0 auto 18px;box-shadow:0 12px 35px #0008;background:#080610}
+    #easter-overlay.has-gif #easter-image{display:block}
+    #easter-overlay.has-gif .easter-emoji{display:none}
     #easter-overlay.rickroll #easter-video{display:block}
     #easter-overlay.sus-mode{background:rgba(90,0,0,.94)}
     #easter-overlay.sus-mode .easter-card{border-color:#ff3333;background:linear-gradient(145deg,#5b1010,#180707);box-shadow:0 0 80px #ff000099}
@@ -373,10 +373,11 @@
         leo:{emoji:'🥂',title:'DER HAT VERSTANDEN, WORUM ES HEUTE GEHT.',message:'Ein Mann mit Geschmack. Auf einen legendären Abend!'}
       }[kind];
       if(!content)return;
-      easterOverlay.className='show'+(kind==='sus'?' sus-mode':'')+(kind==='windows'?' windows-mode':'')+(kind==='rickroll'?' rickroll':'')+(kind==='leo'?' leo-mode':'');
+      const gifIds={shrek:'w0Yvfz6DmYrSo7kunK',sus:'qZ9iNZWNTgn3eqCczJ',windows:'hv5AEBpH3ZyNoRnABG',cage:'1TEKsGcFJCmSjfm7DW',disco:'cc3pELo1psapqusxEK',leo:'MbAKUHalQaYyn0fwib'};
+      easterOverlay.className='show'+(kind==='sus'?' sus-mode':'')+(kind==='windows'?' windows-mode':'')+(kind==='rickroll'?' rickroll':'')+(gifIds[kind]?' has-gif':'');
       easterEmoji.textContent=content.emoji;easterTitle.textContent=content.title;easterMessage.textContent=content.message;
       easterVideo.src=kind==='rickroll'?'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1&rel=0':'';
-      easterImage.src=kind==='leo'?'https://media1.tenor.com/m/6UPwEw9hD0gAAAAd/leonardo-dicaprio-cheers.gif':'';
+      easterImage.src=gifIds[kind]?'https://media.giphy.com/media/'+gifIds[kind]+'/giphy.gif':'';
       easterSound(kind==='sus'?'alarm':kind==='windows'?'error':kind==='cage'?'cage':kind==='disco'?'disco':'pop');
       if(kind==='disco')triggerDiscoBall();
     }
