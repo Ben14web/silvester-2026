@@ -78,6 +78,18 @@
     }
     @media(prefers-reduced-motion:reduce){#disco-celebration.play{animation:none;opacity:1}}
 
+
+    /* Großer Pop-up-Systemfehler für verbotene Musikwünsche */
+    #song-error-popup{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:22px;background:rgba(7,4,16,.82);backdrop-filter:blur(12px)}
+    #song-error-popup.show{display:flex;animation:popup-fade .22s ease-out}
+    .song-error-box{width:min(620px,100%);padding:clamp(28px,6vw,54px);text-align:center;border:2px solid rgba(255,131,200,.72);border-radius:28px;background:radial-gradient(circle at 50% 0,rgba(255,70,160,.28),transparent 58%),linear-gradient(145deg,#302044,#171126);box-shadow:0 0 70px rgba(255,65,160,.28),0 25px 90px rgba(0,0,0,.65)}
+    .song-error-icon{font-size:clamp(48px,10vw,76px);line-height:1.1;margin-bottom:16px}
+    .song-error-box h2{font-size:clamp(32px,7vw,52px);line-height:1.08;margin:0 0 18px;background:linear-gradient(100deg,#ffe18a,#ff83c8,#c4a0ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .song-error-box p{font-size:clamp(17px,3vw,22px);line-height:1.55;color:#f2e7ff;margin:0 0 26px}
+    .song-error-box button{border:0;cursor:pointer;padding:15px 28px;border-radius:999px;background:linear-gradient(100deg,#ffe18a,#ff83c8);color:#25132f;font:800 16px inherit;box-shadow:0 8px 28px rgba(255,131,200,.28)}
+    @keyframes popup-fade{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+    @media(prefers-reduced-motion:reduce){#song-error-popup.show{animation:none}}
+
     #fireworks{position:fixed;inset:0;width:100%;height:100%;z-index:20;pointer-events:none}
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card{transition:none}}
     @media(max-width:700px){.navlinks{gap:13px;font-size:11px}.navlinks a:nth-child(2){display:none}.hero{min-height:620px}.countdown{gap:6px}.time{width:76px;padding:13px 5px}.time strong{font-size:26px}.cards,.two{grid-template-columns:1fr}.section-head{display:block}.intro{margin-top:14px}.footer{gap:12px;flex-direction:column}}
@@ -86,6 +98,14 @@
 <body>
   <canvas id="fireworks" aria-hidden="true"></canvas>
   <div id="disco-celebration" aria-hidden="true">🪩</div>
+  <div id="song-error-popup" role="dialog" aria-modal="true" aria-labelledby="song-error-title">
+    <div class="song-error-box">
+      <div class="song-error-icon">🚨</div>
+      <h2 id="song-error-title">SYSTEMFEHLER 403</h2>
+      <p id="song-error-message">Dieser Banger wurde aus Gründen des guten Geschmacks blockiert. Ed Sheeran &amp; Taylor Swift haben Hausverbot. 😭</p>
+      <button id="song-error-close" type="button">Alles klar, Chef 🫡</button>
+    </div>
+  </div>
   <header class="wrap nav"><a class="brand" href="#">S<span>/</span>26</a><nav class="navlinks"><a href="#infos">Die Party</a><a href="#anmeldung">Anmeldung</a><a href="#musik">Musikwünsche</a></nav><a class="cta" href="#anmeldung">Dabei sein ↗</a></header>
   <main>
     <div class="wrap hero">
@@ -270,6 +290,23 @@
       discoCelebration.classList.add('play');
     }
 
+    const songErrorPopup = document.getElementById('song-error-popup');
+    const songErrorMessage = document.getElementById('song-error-message');
+    function showSongErrorPopup(message) {
+      songErrorMessage.textContent = message;
+      songErrorPopup.classList.add('show');
+    }
+    function closeSongErrorPopup() {
+      songErrorPopup.classList.remove('show');
+    }
+    document.getElementById('song-error-close').addEventListener('click', closeSongErrorPopup);
+    songErrorPopup.addEventListener('click', event => {
+      if (event.target === songErrorPopup) closeSongErrorPopup();
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') closeSongErrorPopup();
+    });
+
     const songNote = document.getElementById('song-note');
     const songEntries = document.getElementById('song-entries');
     document.getElementById('add-song').addEventListener('click', () => {
@@ -309,7 +346,8 @@
       const blocked = requests.filter(song => blockedArtists.test(song.song_artist));
       const accepted = requests.filter(song => !blockedArtists.test(song.song_artist));
       if (!accepted.length) {
-        songNote.textContent = '🚨 SYSTEMFEHLER 403: Dieser Banger wurde aus Gründen des guten Geschmacks blockiert. Ed Sheeran & Taylor Swift haben Hausverbot. 😭';
+        showSongErrorPopup('Dieser Banger wurde aus Gründen des guten Geschmacks blockiert. Ed Sheeran & Taylor Swift haben Hausverbot. 😭');
+        songNote.textContent = 'Musikwunsch aus Gründen des guten Geschmacks blockiert. 😎';
         return;
       }
       button.disabled = true;
@@ -324,11 +362,12 @@
       songNote.textContent = error
         ? 'Die Musikwünsche konnten leider nicht gespeichert werden. Bitte prüfe deine Angaben und versuche es erneut.'
         : blocked.length
-          ? '🚨 ' + blocked.length + ' Song(s) von Ed Sheeran oder Taylor Swift wurden wegen eines mysteriösen Systemfehlers blockiert. Der Rest wurde gespeichert. 😎'
+          ? 'Einige Musikwünsche wurden wegen eines mysteriösen Systemfehlers blockiert. Der Rest wurde gespeichert. 😎'
           : accepted.length === 1
             ? 'Danke! Dein Musikwunsch wurde gespeichert.'
             : 'Danke! Deine ' + accepted.length + ' Musikwünsche wurden gespeichert.';
       if (!error) {
+        if (blocked.length) showSongErrorPopup(blocked.length + ' Song(s) von Ed Sheeran oder Taylor Swift wurden aus Gründen des guten Geschmacks blockiert. Der Rest deiner Musikwünsche wurde gespeichert. 😎');
         triggerDiscoBall();
         songForm.reset();
         songEntries.innerHTML = '';
