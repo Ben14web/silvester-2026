@@ -223,7 +223,7 @@
       rsvpNote.textContent = '';
       const name = document.getElementById('guest').value.trim();
       const attending = document.getElementById('attendance').value.startsWith('Ja');
-      const companions = document.getElementById('companions').value.split(/[\\n,;]/).map(x=>x.trim()).filter(Boolean);
+      const companions = document.getElementById('companions').value.split(/[\n,;]+/).map(x=>x.trim()).filter(Boolean);
       const message = document.getElementById('message').value.trim();
       const { data, error } = await supabase.from('guest_rsvps')
         .insert({name, real_name: document.getElementById('real-name').value.trim(), attending, companions}).select('id').single();
