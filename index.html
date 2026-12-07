@@ -197,8 +197,8 @@
       <form class="panel" id="rsvp"><h3>Deine Rückmeldung</h3><label class="field" for="guest">Dein Spitzname</label><input id="guest" required placeholder="Spitzname"><label class="field" for="real-name">Dein richtiger Name</label><input id="real-name" required placeholder="Vor- und Nachname"><label class="field" for="attendance">Bist du dabei?</label><select id="attendance"><option>Jaaa ich komme💦💦</option><option>Nein alles gudde</option></select><label class="field" for="companions">Begleitpersonen (Namen, optional)</label><textarea id="companions" placeholder="Namen deiner Begleitpersonen"></textarea><label class="field" for="message">Nachricht (optional)</label><textarea id="message" placeholder="Was du uns noch sagen möchtest …"></textarea><button class="cta" type="submit" style="border:0;cursor:pointer;margin-top:18px">Anmeldung absenden ↗</button><div class="form-note" id="rsvp-note">Deine Rückmeldung wird gespeichert und erscheint in der Gästeliste.</div></form></div>
     </div></section>
     <section id="musik"><div class="disco-lightshow" aria-hidden="true"><div class="disco-ball-decoration">🪩</div><span class="light-beam"></span><span class="light-beam"></span><span class="light-beam"></span><span class="light-beam"></span><span class="light-beam"></span><span class="light-beam"></span></div><div class="wrap"><div class="section-head"><div><div class="kicker">Du bestimmst den Sound</div><h2>Let's partyyy</h2></div><p class="intro">Welche Banger dürfen auf keinen Fall fehlen? Taylor Swift und Ed Sheeran verboten!</p></div>
-      <div class="two"><div class="panel"><h3>Bring den Vibe mit.</h3><p>Du kannst einen Song mit Interpret eintragen oder direkt einen Spotify-Link teilen. Es gibt keine Abstimmung – wir sammeln einfach eure Wünsche. Die Songs kannst du direkt hier über den eingebetteten Player anhören.</p><div id="song-list" class="form-note" aria-live="polite">Musikwünsche werden geladen …</div><span class="pill">Song + Interpret</span><span class="pill">Spotify-Link</span><span class="pill">Nur Wünsche, kein Voting</span></div>
-      <form class="panel" id="song"><h3>Musikwünsche einreichen</h3><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0 18px"><button class="pill" id="spotify-connect" type="button" style="cursor:pointer">🎧 Spotify verbinden</button><span class="form-note" id="spotify-status" style="margin:0">Spotify ist noch nicht verbunden.</span></div><div id="song-entries"><div class="song-entry" style="margin-bottom:14px"><label class="field">Song 1 – Titel – Interpret</label><input class="songname" placeholder="z. B. Blinding Lights – The Weeknd"></div></div><button class="pill" id="add-song" type="button" style="cursor:pointer;margin:4px 0 12px">＋ Weiteren Song hinzufügen</button><label class="field" for="songby">Dein Name</label><input id="songby" placeholder="Wer wünscht sich die Songs?"><button class="cta" type="submit" style="border:0;cursor:pointer;margin-top:18px">Musikwünsche absenden ↗</button><div class="form-note" id="song-note">Songwünsche werden direkt in die Spotify-Playlist übernommen und hier mit allen geteilt.</div></form></div>
+      <div class="two"><div class="panel"><h3>Bring den Vibe mit.</h3><p>Trag einfach den Songtitel ein oder teile einen Spotify-Link. Es gibt keine Abstimmung – wir sammeln einfach eure Wünsche. Die Songs kannst du direkt hier über den eingebetteten Player anhören.</p><div id="song-list" class="form-note" aria-live="polite">Musikwünsche werden geladen …</div><span class="pill">Songtitel</span><span class="pill">Spotify-Link</span><span class="pill">Nur Wünsche, kein Voting</span></div>
+      <form class="panel" id="song"><h3>Musikwünsche einreichen</h3><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0 18px"><button class="pill" id="spotify-connect" type="button" style="cursor:pointer">🎧 Spotify verbinden</button><span class="form-note" id="spotify-status" style="margin:0">Spotify ist noch nicht verbunden.</span></div><div id="song-entries"><div class="song-entry" style="margin-bottom:14px"><label class="field">Songtitel</label><input class="songname" placeholder="z. B. Blinding Lights"></div></div><button class="pill" id="add-song" type="button" style="cursor:pointer;margin:4px 0 12px">＋ Weiteren Song hinzufügen</button><button class="cta" type="submit" style="border:0;cursor:pointer;margin-top:18px">Musikwünsche absenden ↗</button><div class="form-note" id="song-note">Songwünsche werden direkt in die Spotify-Playlist übernommen und hier mit allen geteilt.</div></form></div>
     </div></section>
   </main>
   <div id="tv-mode" role="dialog" aria-modal="true" aria-label="Silvester Countdown"><div class="tv-content"><div class="tv-eyebrow">31. Dezember 2026 · Würzburg</div><div class="tv-title">SILVESTER 2026</div><div class="tv-countdown"><div class="tv-unit"><strong id="tv-days">—</strong><small>Tage</small></div><div class="tv-unit"><strong id="tv-hours">—</strong><small>Stunden</small></div><div class="tv-unit"><strong id="tv-minutes">—</strong><small>Minuten</small></div><div class="tv-unit"><strong id="tv-seconds">—</strong><small>Sekunden</small></div></div><div class="tv-subtitle" id="tv-message">Das neue Jahr kommt und wir auch 💦</div><button class="tv-exit" id="tv-mode-close" type="button">Modus beenden ✕</button></div></div>
@@ -353,7 +353,6 @@
     songForm.addEventListener('submit', async e => {
       e.preventDefault();
       const button = songForm.querySelector('button[type="submit"]');
-      const requested_by = document.getElementById('songby').value.trim();
       const requests = Array.from(songEntries.querySelectorAll('.song-entry')).map(entry => ({
         song_artist: entry.querySelector('.songname').value.trim()
       })).filter(song => song.song_artist || song.spotify_url);
@@ -385,7 +384,6 @@
           const {error}=await supabase.from('song_requests').insert({
             song_artist:spotifyData.track.name+' – '+spotifyData.track.artist,
             spotify_url:spotifyData.track.url,
-            requested_by:requested_by||null,
             spotify_track_name:spotifyData.track.name,
             spotify_artist:spotifyData.track.artist,
             spotify_album_image:spotifyData.track.image
@@ -404,7 +402,7 @@
         const firstEntry = document.createElement('div');
         firstEntry.className = 'song-entry';
         firstEntry.style.marginBottom = '14px';
-        firstEntry.innerHTML = '<label class="field">Song 1 – Titel – Interpret</label><input class="songname" placeholder="z. B. Blinding Lights – The Weeknd">';
+        firstEntry.innerHTML = '<label class="field">Songtitel</label><input class="songname" placeholder="z. B. Blinding Lights">';
         songEntries.appendChild(firstEntry);
         await loadSongRequests();
       }
@@ -446,7 +444,7 @@
     async function loadSongRequests() {
       const list = document.getElementById('song-list');
       const { data, error } = await supabase.from('song_requests')
-        .select('song_artist,spotify_url,requested_by,spotify_track_name,spotify_artist,spotify_album_image').order('created_at',{ascending:false});
+        .select('song_artist,spotify_url,spotify_track_name,spotify_artist,spotify_album_image').order('created_at',{ascending:false});
       list.replaceChildren();
       if (error) { list.textContent = 'Die Musikwünsche sind gerade nicht verfügbar.'; return; }
       if (!data.length) { list.textContent = 'Noch keine Musikwünsche eingegangen.'; return; }
@@ -461,7 +459,6 @@
         const details=document.createElement('div');details.style.minWidth='0';details.style.flex='1';
         const title=document.createElement('div');title.style.fontWeight='700';title.textContent=x.spotify_track_name||x.song_artist||'Unbekannter Song';details.appendChild(title);
         if(x.spotify_artist){const artist=document.createElement('div');artist.style.color='var(--muted)';artist.style.fontSize='13px';artist.textContent=x.spotify_artist;details.appendChild(artist);}
-        const by=document.createElement('div');by.style.cssText='font-size:12px;color:var(--muted);margin-top:3px';by.textContent=x.requested_by?'gewünscht von '+x.requested_by:'';details.appendChild(by);
         row.appendChild(details);
         if(x.spotify_url){
           const match=x.spotify_url.match(/track\/([a-zA-Z0-9]+)/);
