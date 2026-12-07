@@ -91,7 +91,7 @@
     </div></section>
     <section id="musik"><div class="wrap"><div class="section-head"><div><div class="kicker">Du bestimmst den Sound</div><h2>Let's partyyy</h2></div><p class="intro">Welche Banger dürfen auf keinen Fall fehlen? Taylor Swift und Ed Sheeran verboten!</p></div>
       <div class="two"><div class="panel"><h3>Bring den Vibe mit.</h3><p>Du kannst einen Song mit Interpret eintragen oder direkt einen Spotify-Link teilen. Es gibt keine Abstimmung – wir sammeln einfach eure Wünsche.</p><div id="song-list" class="form-note" aria-live="polite">Musikwünsche werden geladen …</div><span class="pill">Song + Interpret</span><span class="pill">Spotify-Link</span><span class="pill">Nur Wünsche, kein Voting</span></div>
-      <form class="panel" id="song"><h3>Musikwunsch einreichen</h3><label class="field" for="songname">Song & Interpret</label><input id="songname" placeholder="z. B. Songtitel – Artist"><label class="field" for="spotify">Spotify-Link (optional)</label><input id="spotify" type="url" placeholder="https://open.spotify.com/…"><label class="field" for="songby">Dein Name</label><input id="songby" placeholder="Wer wünscht sich den Song?"><button class="cta" type="submit" style="border:0;cursor:pointer;margin-top:18px">Musikwunsch absenden ↗</button><div class="form-note" id="song-note">Dein Musikwunsch wird gespeichert und mit allen geteilt.</div></form></div>
+      <form class="panel" id="song"><h3>Musikwünsche einreichen</h3><div id="song-entries"><div class="song-entry" style="margin-bottom:14px"><label class="field">Song 1 – Titel & Interpret</label><input class="songname" placeholder="z. B. Songtitel – Artist"><label class="field">Spotify-Link (optional)</label><input class="spotify" type="url" placeholder="https://open.spotify.com/…"></div></div><button class="pill" id="add-song" type="button" style="cursor:pointer;margin:4px 0 12px">＋ Weiteren Song hinzufügen</button><label class="field" for="songby">Dein Name</label><input id="songby" placeholder="Wer wünscht sich die Songs?"><button class="cta" type="submit" style="border:0;cursor:pointer;margin-top:18px">Musikwünsche absenden ↗</button><div class="form-note" id="song-note">Du kannst mehrere Songs auf einmal einreichen. Jeder Song wird einzeln gespeichert und mit allen geteilt.</div></form></div>
     </div></section>
   </main>
   <footer class="wrap footer"><span> SILVESTER 2026 · WÜRZBURG</span><span>Auf eine unvergessliche Nacht ✦</span></footer>
@@ -248,28 +248,66 @@
 
     const songForm = document.getElementById('song');
     const songNote = document.getElementById('song-note');
+    const songEntries = document.getElementById('song-entries');
+    document.getElementById('add-song').addEventListener('click', () => {
+      const number = songEntries.querySelectorAll('.song-entry').length + 1;
+      const entry = document.createElement('div');
+      entry.className = 'song-entry';
+      entry.style.cssText = 'margin-bottom:14px;padding-top:12px;border-top:1px solid var(--line)';
+      const titleLabel = document.createElement('label');
+      titleLabel.className = 'field';
+      titleLabel.textContent = 'Song ' + number + ' – Titel & Interpret';
+      const titleInput = document.createElement('input');
+      titleInput.className = 'songname';
+      titleInput.placeholder = 'z. B. Songtitel – Artist';
+      const linkLabel = document.createElement('label');
+      linkLabel.className = 'field';
+      linkLabel.textContent = 'Spotify-Link (optional)';
+      const linkInput = document.createElement('input');
+      linkInput.className = 'spotify';
+      linkInput.type = 'url';
+      linkInput.placeholder = 'https://open.spotify.com/…';
+      entry.append(titleLabel, titleInput, linkLabel, linkInput);
+      songEntries.appendChild(entry);
+    });
     songForm.addEventListener('submit', async e => {
       e.preventDefault();
       const button = songForm.querySelector('button[type="submit"]');
+      const requested_by = document.getElementById('songby').value.trim();
+      const requests = Array.from(songEntries.querySelectorAll('.song-entry')).map(entry => ({
+        song_artist: entry.querySelector('.songname').value.trim(),
+        spotify_url: entry.querySelector('.spotify').value.trim()
+      })).filter(song => song.song_artist || song.spotify_url);
+      if (!requests.length) {
+        songNote.textContent = 'Bitte trage mindestens einen Song oder Spotify-Link ein.';
+        return;
+      }
       button.disabled = true;
       button.textContent = 'Wird gesendet …';
-      const song_artist = document.getElementById('songname').value.trim();
-      const spotify_url = document.getElementById('spotify').value.trim();
-      const requested_by = document.getElementById('songby').value.trim();
-      const { error } = await supabase.from('song_requests').insert({
-        song_artist: song_artist || null,
-        spotify_url: spotify_url || null,
-        requested_by: requested_by || null
-      });
+      const { error } = await supabase.from('song_requests').insert(
+        requests.map(song => ({
+          song_artist: song.song_artist || null,
+          spotify_url: song.spotify_url || null,
+          requested_by: requested_by || null
+        }))
+      );
       songNote.textContent = error
-        ? 'Der Musikwunsch konnte leider nicht gespeichert werden. Bitte prüfe deine Angaben und versuche es erneut.'
-        : 'Danke! Dein Musikwunsch wurde gespeichert.';
+        ? 'Die Musikwünsche konnten leider nicht gespeichert werden. Bitte prüfe deine Angaben und versuche es erneut.'
+        : requests.length === 1
+          ? 'Danke! Dein Musikwunsch wurde gespeichert.'
+          : 'Danke! Deine ' + requests.length + ' Musikwünsche wurden gespeichert.';
       if (!error) {
         songForm.reset();
+        songEntries.innerHTML = '';
+        const firstEntry = document.createElement('div');
+        firstEntry.className = 'song-entry';
+        firstEntry.style.marginBottom = '14px';
+        firstEntry.innerHTML = '<label class="field">Song 1 – Titel & Interpret</label><input class="songname" placeholder="z. B. Songtitel – Artist"><label class="field">Spotify-Link (optional)</label><input class="spotify" type="url" placeholder="https://open.spotify.com/…">';
+        songEntries.appendChild(firstEntry);
         await loadSongRequests();
       }
       button.disabled = false;
-      button.textContent = 'Musikwunsch absenden ↗';
+      button.textContent = 'Musikwünsche absenden ↗';
     });
 
     function addLine(parent, text) {
