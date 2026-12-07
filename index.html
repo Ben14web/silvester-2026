@@ -172,6 +172,9 @@
     .easter-emoji{font-size:clamp(64px,15vw,108px);line-height:1.1;filter:drop-shadow(0 0 22px #ff83c877);animation:easter-bounce .8s ease-in-out infinite alternate}
     .easter-close{border:0;border-radius:999px;padding:13px 22px;background:linear-gradient(100deg,#ffe18a,#ff83c8);color:#25132f;font-weight:900;cursor:pointer}
     #easter-video{display:none;width:100%;aspect-ratio:16/9;border:0;border-radius:14px;margin:0 0 18px}
+    #easter-image{display:none;width:min(100%,460px);max-height:300px;object-fit:contain;border-radius:16px;margin:0 auto 18px;box-shadow:0 12px 35px #0008}
+    #easter-overlay.leo-mode #easter-image{display:block}
+    #easter-overlay.leo-mode .easter-emoji{display:none}
     #easter-overlay.rickroll #easter-video{display:block}
     #easter-overlay.sus-mode{background:rgba(90,0,0,.94)}
     #easter-overlay.sus-mode .easter-card{border-color:#ff3333;background:linear-gradient(145deg,#5b1010,#180707);box-shadow:0 0 80px #ff000099}
@@ -201,7 +204,7 @@
     </div>
   </div>
   <div id="easter-overlay" role="dialog" aria-modal="true" aria-labelledby="easter-title">
-    <div class="easter-card"><div class="easter-emoji" id="easter-emoji">🧌</div><h2 id="easter-title">GEHEIMMODUS</h2><p id="easter-message">Du hast etwas gefunden.</p><iframe id="easter-video" title="Rickroll" src="" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe><button class="easter-close" id="easter-close" type="button">Okay, ich benehme mich 🫡</button></div>
+    <div class="easter-card"><div class="easter-emoji" id="easter-emoji">🧌</div><h2 id="easter-title">GEHEIMMODUS</h2><p id="easter-message">Du hast etwas gefunden.</p><img id="easter-image" alt="Leonardo DiCaprio hebt sein Glas im Great-Gatsby-Meme"><iframe id="easter-video" title="Rickroll" src="" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe><button class="easter-close" id="easter-close" type="button">Okay, ich benehme mich 🫡</button></div>
   </div>
   <header class="wrap nav"><a class="brand" href="#">S<span>/</span>26</a><nav class="navlinks"><a href="#infos">Die Party</a><a href="#anmeldung">Anmeldung</a><a href="#musik">Musikwünsche</a></nav><button class="cta" id="tv-mode-open" type="button" style="border:0;cursor:pointer">🖥️ Silvester-Modus</button><a class="cta" href="#anmeldung">Dabei sein ↗</a></header>
   <main>
@@ -341,6 +344,7 @@
     const easterMessage=document.getElementById('easter-message');
     const easterEmoji=document.getElementById('easter-emoji');
     const easterVideo=document.getElementById('easter-video');
+    const easterImage=document.getElementById('easter-image');
     let easterAudio=null;
     function easterSound(kind='pop'){
       try{
@@ -365,16 +369,18 @@
         windows:{emoji:'🪟',title:'Fehler 404: Feierlaune nicht gefunden',message:'Das System kann deine Absage nicht verarbeiten. Bitte installiere mindestens 3 Liter gute Laune und versuche es erneut.'},
         cage:{emoji:'🕶️',title:'YOU KNOW WHAT? NICOLAS CAGE.',message:'Du hast fünfmal auf den Countdown geklickt. Niemand weiß warum. Nicolas Cage ist trotzdem stolz auf dich.'},
         disco:{emoji:'🪩',title:'DISCO OVERDRIVE AKTIVIERT',message:'Du hast die Kugel 10-mal getroffen. Die Nachbarn wurden informiert. Deine Hüften sind ab jetzt Eigentum der Tanzfläche.'},
-        rickroll:{emoji:'🕺',title:'DU WURDEST GERICHTSRICKROLLED',message:'Du dachtest, hier wäre ein geheimes Menü. Es war eine Falle. Respekt für den Einsatz.'}
+        rickroll:{emoji:'🕺',title:'DU WURDEST GERICHTSRICKROLLED',message:'Du dachtest, hier wäre ein geheimes Menü. Es war eine Falle. Respekt für den Einsatz.'},
+        leo:{emoji:'🥂',title:'DER HAT VERSTANDEN, WORUM ES HEUTE GEHT.',message:'Ein Mann mit Geschmack. Auf einen legendären Abend!'}
       }[kind];
       if(!content)return;
-      easterOverlay.className='show'+(kind==='sus'?' sus-mode':'')+(kind==='windows'?' windows-mode':'')+(kind==='rickroll'?' rickroll':'');
+      easterOverlay.className='show'+(kind==='sus'?' sus-mode':'')+(kind==='windows'?' windows-mode':'')+(kind==='rickroll'?' rickroll':'')+(kind==='leo'?' leo-mode':'');
       easterEmoji.textContent=content.emoji;easterTitle.textContent=content.title;easterMessage.textContent=content.message;
       easterVideo.src=kind==='rickroll'?'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1&rel=0':'';
+      easterImage.src=kind==='leo'?'https://media1.tenor.com/m/6UPwEw9hD0gAAAAd/leonardo-dicaprio-cheers.gif':'';
       easterSound(kind==='sus'?'alarm':kind==='windows'?'error':kind==='cage'?'cage':kind==='disco'?'disco':'pop');
       if(kind==='disco')triggerDiscoBall();
     }
-    function closeEaster(){easterOverlay.className='';easterVideo.src='';}
+    function closeEaster(){easterOverlay.className='';easterVideo.src='';easterImage.src='';}
     document.getElementById('easter-close').addEventListener('click',closeEaster);
     easterOverlay.addEventListener('click',e=>{if(e.target===easterOverlay)closeEaster();});
     document.addEventListener('keydown',e=>{if(e.key==='Escape')closeEaster();});
@@ -406,6 +412,11 @@
       footerClicks++;clearTimeout(footerReset);footerReset=setTimeout(()=>footerClicks=0,3500);
       if(footerClicks>=7){footerClicks=0;showEaster('rickroll');}
     });
+
+
+    // 7) Leonardo-DiCaprio-Moment: Klick auf „Dinner & Drinks“.
+    [...document.querySelectorAll('.card h3')].find(el=>el.textContent.trim()==='Dinner & Drinks')
+      ?.addEventListener('click',()=>showEaster('leo'));
 
     const songForm = document.getElementById('song');
     const discoCelebration = document.getElementById('disco-celebration');
