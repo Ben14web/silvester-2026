@@ -340,18 +340,11 @@
       entry.style.cssText = 'margin-bottom:14px;padding-top:12px;border-top:1px solid var(--line)';
       const titleLabel = document.createElement('label');
       titleLabel.className = 'field';
-      titleLabel.textContent = 'Song ' + number + ' – Titel & Interpret';
+      titleLabel.textContent = 'Song ' + number + ' – Titel – Interpret';
       const titleInput = document.createElement('input');
       titleInput.className = 'songname';
-      titleInput.placeholder = 'z. B. Songtitel – Artist';
-      const linkLabel = document.createElement('label');
-      linkLabel.className = 'field';
-      linkLabel.textContent = 'Spotify-Link (optional)';
-      const linkInput = document.createElement('input');
-      linkInput.className = 'spotify';
-      linkInput.type = 'url';
-      linkInput.placeholder = 'https://open.spotify.com/…';
-      entry.append(titleLabel, titleInput, linkLabel, linkInput);
+      titleInput.placeholder = 'z. B. Blinding Lights – The Weeknd';
+      entry.append(titleLabel, titleInput);
       songEntries.appendChild(entry);
     });
     songForm.addEventListener('submit', async e => {
