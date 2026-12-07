@@ -49,6 +49,7 @@
     import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/+esm';
 
     // Wiederkehrendes Silvester-Feuerwerk mit Raketen, Leuchtspuren und Funken
+    let triggerMegaFireworks = () => {};
     const fireworksCanvas = document.getElementById('fireworks');
     if (fireworksCanvas && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       const ctx = fireworksCanvas.getContext('2d');
@@ -83,6 +84,27 @@
           particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:35+Math.random()*30,max:65,size:.5+Math.random(),color:'#fff4cf',gravity:.045,twinkle:Math.random()});
         }
       }
+      // Extra-Feuerwerk nach erfolgreicher Anmeldung: mehrere Salven gleichzeitig.
+      triggerMegaFireworks = () => {
+        const endAt = performance.now() + 9000;
+        const salvo = () => {
+          for (let i=0;i<5;i++) {
+            const x = window.innerWidth * (.08 + Math.random() * .84);
+            const y = window.innerHeight * (.08 + Math.random() * .42);
+            burst(x, y, palette[Math.floor(Math.random()*palette.length)], 1.35 + Math.random()*.75);
+            if (Math.random() < .75) launch(x);
+          }
+        };
+        for (let i=0;i<22;i++) {
+          const x = window.innerWidth * (.06 + Math.random() * .88);
+          const y = window.innerHeight * (.07 + Math.random() * .48);
+          burst(x, y, palette[Math.floor(Math.random()*palette.length)], 1.5 + Math.random()*.8);
+        }
+        const barrage = setInterval(() => {
+          if (performance.now() >= endAt || document.hidden) { clearInterval(barrage); return; }
+          salvo();
+        }, 520);
+      };
       function frame(time) {
         const dt = Math.min((time-lastTime)/16.67 || 1, 2);
         lastTime = time;
@@ -167,6 +189,7 @@
           ? 'Danke! Deine Rückmeldung wurde gespeichert.'
           : 'Deine Zu- oder Absage wurde gespeichert. Die optionale Nachricht konnte leider nicht gespeichert werden.';
         rsvpForm.reset();
+        triggerMegaFireworks();
         await loadGuestList();
       }
       button.disabled = false;
