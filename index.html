@@ -91,6 +91,10 @@
     @media(prefers-reduced-motion:reduce){#song-error-popup.show{animation:none}}
 
 
+    /* Silvester-Feuerwerk außerhalb des Musikbereichs */
+    #fireworks{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+    #musik{z-index:1}
+
     /* Bewegte Disco-Lichtkegel nur im Bereich Let's partyyy */
     #musik{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,rgba(166,93,255,.2),transparent 58%),linear-gradient(180deg,rgba(20,12,39,.2),rgba(8,7,22,.35))}
     #musik>.disco-lightshow{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
@@ -112,6 +116,7 @@
   </style>
 </head>
 <body>
+  <canvas id="fireworks" aria-hidden="true"></canvas>
   <div id="disco-celebration" aria-hidden="true">🪩</div>
   <div id="song-error-popup" role="dialog" aria-modal="true" aria-labelledby="song-error-title">
     <div class="song-error-box">
@@ -154,6 +159,50 @@
       'sb_publishable_urGL_i7YFslyCRMeryrJ7A_tlyf2L7t'
     );
 
+    // Feuerwerk auf der gesamten Website, die Disco-Lichtshow bleibt im Musikbereich
+    const fireworksCanvas=document.getElementById('fireworks');
+    const fireworksCtx=fireworksCanvas.getContext('2d');
+    let fwW=0,fwH=0,fwDpr=1,rockets=[],particles=[],lastLaunch=0;
+    const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function resizeFireworks(){
+      fwW=innerWidth;fwH=innerHeight;fwDpr=Math.min(devicePixelRatio||1,2);
+      fireworksCanvas.width=Math.round(fwW*fwDpr);fireworksCanvas.height=Math.round(fwH*fwDpr);
+      fireworksCtx.setTransform(fwDpr,0,0,fwDpr,0,0);
+    }
+    addEventListener('resize',resizeFireworks,{passive:true});resizeFireworks();
+    function burst(x,y,color,power=1){
+      for(let i=0;i<Math.round(58*power);i++){
+        const a=Math.random()*Math.PI*2,v=(1+Math.random()*4.3)*power;
+        particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:50+Math.random()*35,color,size:1+Math.random()*2});
+      }
+    }
+    function launchFirework(){
+      rockets.push({x:fwW*(.1+Math.random()*.8),y:fwH+8,vy:-(7+Math.random()*3),target:fwH*(.12+Math.random()*.48),color:'hsl('+Math.random()*360+',100%,70%)',trail:[]});
+    }
+    function animateFireworks(now){
+      fireworksCtx.clearRect(0,0,fwW,fwH);
+      if(!reduceMotion&&!document.hidden&&now-lastLaunch>1900+Math.random()*900){launchFirework();lastLaunch=now;}
+      rockets.forEach((r,i)=>{
+        r.trail.push({x:r.x,y:r.y});if(r.trail.length>7)r.trail.shift();
+        r.y+=r.vy;r.vy+=.075;
+        fireworksCtx.beginPath();fireworksCtx.moveTo(r.x,r.y);r.trail.forEach(p=>fireworksCtx.lineTo(p.x,p.y));
+        fireworksCtx.strokeStyle=r.color;fireworksCtx.globalAlpha=.75;fireworksCtx.lineWidth=2;fireworksCtx.stroke();fireworksCtx.globalAlpha=1;
+        if(r.y<=r.target||r.vy>=0){burst(r.x,r.y,r.color);rockets.splice(i,1);}
+      });
+      particles.forEach((p,i)=>{
+        p.x+=p.vx;p.y+=p.vy;p.vx*=.985;p.vy=p.vy*.985+.045;p.life--;
+        if(p.life<=0){particles.splice(i,1);return;}
+        fireworksCtx.globalAlpha=Math.min(1,p.life/25);fireworksCtx.fillStyle=p.color;
+        fireworksCtx.beginPath();fireworksCtx.arc(p.x,p.y,p.size,0,Math.PI*2);fireworksCtx.fill();
+      });
+      fireworksCtx.globalAlpha=1;requestAnimationFrame(animateFireworks);
+    }
+    if(!reduceMotion)requestAnimationFrame(animateFireworks);
+    document.addEventListener('visibilitychange',()=>{if(document.hidden){rockets=[];particles=[];fireworksCtx.clearRect(0,0,fwW,fwH);}});
+    function triggerMegaFireworks(){
+      for(let i=0;i<5;i++)setTimeout(()=>burst(fwW*(.15+Math.random()*.7),fwH*(.12+Math.random()*.42),'hsl('+Math.random()*360+',100%,70%)',1.5),i*280);
+    }
+
     const target = new Date('2026-12-31T19:00:00+01:00').getTime();
     function tick(){
       let d=Math.max(0,target-Date.now());
@@ -189,6 +238,7 @@
           : 'Deine Zu- oder Absage wurde gespeichert. Die optionale Nachricht konnte leider nicht gespeichert werden.';
         rsvpForm.reset();
         await loadGuestList();
+        triggerMegaFireworks();
       }
       button.disabled = false;
       button.textContent = 'Anmeldung absenden ↗';
