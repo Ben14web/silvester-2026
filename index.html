@@ -54,7 +54,7 @@
       const ctx = fireworksCanvas.getContext('2d');
       let particles = [];
       let frame = 0;
-      const resizeFireworks = () => { fireworksCanvas.width = window.window.innerWidth * window.devicePixelRatio; fireworksCanvas.height = window.window.innerHeight * window.devicePixelRatio; ctx.setTransform(window.devicePixelRatio,0,0,window.devicePixelRatio,0,0); };
+      const resizeFireworks = () => { fireworksCanvas.width = window.innerWidth * window.devicePixelRatio; fireworksCanvas.height = window.innerHeight * window.devicePixelRatio; ctx.setTransform(window.devicePixelRatio,0,0,window.devicePixelRatio,0,0); };
       resizeFireworks();
       const colors = ['#b69aff','#ff9bd1','#ffe7a3','#ffffff','#9fe8ff'];
       function burst(x,y) { for(let i=0;i<58;i++){ const a=Math.PI*2*i/58+Math.random()*.08; const speed=1.1+Math.random()*3.2; particles.push({x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,life:55+Math.random()*25,max:80,size:1.2+Math.random()*2.1,color:colors[Math.floor(Math.random()*colors.length)]}); } }
