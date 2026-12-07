@@ -63,6 +63,21 @@
       .card,.panel{padding:24px}
     }
 
+
+    /* Disco-Kugel-Feier, sobald ein Musikwunsch erfolgreich gespeichert wurde */
+    #disco-celebration{position:fixed;z-index:30;left:50%;top:42%;font-size:clamp(110px,24vw,220px);line-height:1;pointer-events:none;opacity:0;filter:drop-shadow(0 0 24px rgba(255,225,138,.8));}
+    #disco-celebration.play{animation:disco-party 3.2s cubic-bezier(.2,.8,.25,1) both}
+    @keyframes disco-party{
+      0%{opacity:0;transform:translate(-50%,-120vh) rotate(-35deg) scale(.35)}
+      14%{opacity:1;transform:translate(-50%,-50%) rotate(18deg) scale(1.15)}
+      27%{transform:translate(-50%,-50%) rotate(-14deg) scale(1)}
+      42%{transform:translate(-50%,-50%) rotate(12deg) scale(1.08)}
+      58%{transform:translate(-50%,-50%) rotate(-8deg) scale(1)}
+      78%{opacity:1;transform:translate(-50%,-50%) rotate(5deg) scale(1.12)}
+      100%{opacity:0;transform:translate(-50%,35vh) rotate(30deg) scale(.65)}
+    }
+    @media(prefers-reduced-motion:reduce){#disco-celebration.play{animation:none;opacity:1}}
+
     #fireworks{position:fixed;inset:0;width:100%;height:100%;z-index:20;pointer-events:none}
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card{transition:none}}
     @media(max-width:700px){.navlinks{gap:13px;font-size:11px}.navlinks a:nth-child(2){display:none}.hero{min-height:620px}.countdown{gap:6px}.time{width:76px;padding:13px 5px}.time strong{font-size:26px}.cards,.two{grid-template-columns:1fr}.section-head{display:block}.intro{margin-top:14px}.footer{gap:12px;flex-direction:column}}
@@ -70,6 +85,7 @@
 </head>
 <body>
   <canvas id="fireworks" aria-hidden="true"></canvas>
+  <div id="disco-celebration" aria-hidden="true">🪩</div>
   <header class="wrap nav"><a class="brand" href="#">S<span>/</span>26</a><nav class="navlinks"><a href="#infos">Die Party</a><a href="#anmeldung">Anmeldung</a><a href="#musik">Musikwünsche</a></nav><a class="cta" href="#anmeldung">Dabei sein ↗</a></header>
   <main>
     <div class="wrap hero">
@@ -247,6 +263,13 @@
     });
 
     const songForm = document.getElementById('song');
+    const discoCelebration = document.getElementById('disco-celebration');
+    function triggerDiscoBall() {
+      discoCelebration.classList.remove('play');
+      void discoCelebration.offsetWidth;
+      discoCelebration.classList.add('play');
+    }
+
     const songNote = document.getElementById('song-note');
     const songEntries = document.getElementById('song-entries');
     document.getElementById('add-song').addEventListener('click', () => {
@@ -297,6 +320,7 @@
           ? 'Danke! Dein Musikwunsch wurde gespeichert.'
           : 'Danke! Deine ' + requests.length + ' Musikwünsche wurden gespeichert.';
       if (!error) {
+        triggerDiscoBall();
         songForm.reset();
         songEntries.innerHTML = '';
         const firstEntry = document.createElement('div');
