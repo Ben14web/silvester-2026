@@ -305,7 +305,7 @@
         songNote.textContent = 'Bitte trage mindestens einen Song oder Spotify-Link ein.';
         return;
       }
-      const blockedArtists = /ed\\s*sheeran|taylor\\s*swift/i;
+      const blockedArtists = /ed\s*sheeran|taylor\s*swift/i;
       const blocked = requests.filter(song => blockedArtists.test(song.song_artist));
       const accepted = requests.filter(song => !blockedArtists.test(song.song_artist));
       if (!accepted.length) {
