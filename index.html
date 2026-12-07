@@ -195,7 +195,7 @@
       <form class="panel" id="rsvp"><h3>Deine Rückmeldung</h3><label class="field" for="guest">Dein Spitzname</label><input id="guest" required placeholder="Spitzname"><label class="field" for="real-name">Dein richtiger Name</label><input id="real-name" required placeholder="Vor- und Nachname"><label class="field" for="attendance">Bist du dabei?</label><select id="attendance"><option>Jaaa ich komme💦💦</option><option>Nein alles gudde</option></select><label class="field" for="companions">Begleitpersonen (Namen, optional)</label><textarea id="companions" placeholder="Namen deiner Begleitpersonen"></textarea><label class="field" for="message">Nachricht (optional)</label><textarea id="message" placeholder="Was du uns noch sagen möchtest …"></textarea><button class="cta" type="submit" style="border:0;cursor:pointer;margin-top:18px">Anmeldung absenden ↗</button><div class="form-note" id="rsvp-note">Deine Rückmeldung wird gespeichert und erscheint in der Gästeliste.</div></form></div>
     </div></section>
     <section id="musik"><div class="disco-lightshow" aria-hidden="true"><div class="disco-ball-decoration">🪩</div><span class="light-beam"></span><span class="light-beam"></span><span class="light-beam"></span><span class="light-beam"></span><span class="light-beam"></span><span class="light-beam"></span></div><div class="wrap"><div class="section-head"><div><div class="kicker">Du bestimmst den Sound</div><h2>Let's partyyy</h2></div><p class="intro">Welche Banger dürfen auf keinen Fall fehlen? Taylor Swift und Ed Sheeran verboten!</p></div>
-      <div class="two"><div class="panel"><h3>Bring den Vibe mit.</h3><p>Du kannst einen Song mit Interpret eintragen oder direkt einen Spotify-Link teilen. Es gibt keine Abstimmung – wir sammeln einfach eure Wünsche.</p><div id="song-list" class="form-note" aria-live="polite">Musikwünsche werden geladen …</div><span class="pill">Song + Interpret</span><span class="pill">Spotify-Link</span><span class="pill">Nur Wünsche, kein Voting</span></div>
+      <div class="two"><div class="panel"><h3>Bring den Vibe mit.</h3><p>Du kannst einen Song mit Interpret eintragen oder direkt einen Spotify-Link teilen. Es gibt keine Abstimmung – wir sammeln einfach eure Wünsche. Die Songs kannst du direkt hier über den eingebetteten Player anhören.</p><div id="song-list" class="form-note" aria-live="polite">Musikwünsche werden geladen …</div><span class="pill">Song + Interpret</span><span class="pill">Spotify-Link</span><span class="pill">Nur Wünsche, kein Voting</span></div>
       <form class="panel" id="song"><h3>Musikwünsche einreichen</h3><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0 18px"><button class="pill" id="spotify-connect" type="button" style="cursor:pointer">🎧 Spotify verbinden</button><span class="form-note" id="spotify-status" style="margin:0">Spotify ist noch nicht verbunden.</span></div><div id="song-entries"><div class="song-entry" style="margin-bottom:14px"><label class="field">Song 1 – Titel – Interpret</label><input class="songname" placeholder="z. B. Blinding Lights – The Weeknd"></div></div><button class="pill" id="add-song" type="button" style="cursor:pointer;margin:4px 0 12px">＋ Weiteren Song hinzufügen</button><label class="field" for="songby">Dein Name</label><input id="songby" placeholder="Wer wünscht sich die Songs?"><button class="cta" type="submit" style="border:0;cursor:pointer;margin-top:18px">Musikwünsche absenden ↗</button><div class="form-note" id="song-note">Songwünsche werden direkt in die Spotify-Playlist übernommen und hier mit allen geteilt.</div></form></div>
     </div></section>
   </main>
@@ -460,7 +460,18 @@
         if(x.spotify_artist){const artist=document.createElement('div');artist.style.color='var(--muted)';artist.style.fontSize='13px';artist.textContent=x.spotify_artist;details.appendChild(artist);}
         const by=document.createElement('div');by.style.cssText='font-size:12px;color:var(--muted);margin-top:3px';by.textContent=x.requested_by?'gewünscht von '+x.requested_by:'';details.appendChild(by);
         row.appendChild(details);
-        if(x.spotify_url){const link=document.createElement('a');link.href=x.spotify_url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Anhören ↗';link.className='pill';link.style.cssText='white-space:nowrap;font-size:12px';row.appendChild(link);}
+        if(x.spotify_url){
+          const match=x.spotify_url.match(/track\/([a-zA-Z0-9]+)/);
+          if(match){
+            const player=document.createElement('iframe');
+            player.src='https://open.spotify.com/embed/track/'+match[1]+'?utm_source=generator&theme=0';
+            player.title='Song direkt hier anhören: '+(x.spotify_track_name||x.song_artist||'Song');
+            player.width='100%';player.height='80';player.style.cssText='border:0;border-radius:12px;max-width:360px;min-width:220px';
+            player.loading='lazy';player.allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
+            player.referrerPolicy='strict-origin-when-cross-origin';
+            row.appendChild(player);
+          }
+        }
         list.appendChild(row);
       });
     }
